@@ -1,4 +1,5 @@
 import { nextFrame } from 'utils/nextFrame';
+import { chunkProgressReporting } from 'utils/asyncAction';
 
 import { measureAsync } from 'dev/profiling';
 
@@ -13,16 +14,16 @@ export async function saveBackupToDatabase(
 	data: TaggedVersionedDatabaseData,
 	reportProgress: (progress: number) => void,
 ): Promise<void> {
-	reportProgress?.(0);
+	reportProgress(0);
 	await nextFrame();
 
-	// TODO: How can I organise this better?
-	const reportUpdateProgress = (updateProgress: number): void => {
-		reportProgress(updateProgress / 2);
-	};
-	const reportFillProgress = (fillProgress: number): void => {
-		reportProgress(0.5 + fillProgress / 2);
-	};
+	const [
+		reportUpdateProgress,
+		reportFillProgress,
+	] = chunkProgressReporting(
+		reportProgress,
+		[0.5, 0.5],
+	);
 
 	const [updatedData, db] = await Promise.all([
 		measureAsync('update data', () => updateData(data, reportUpdateProgress)),

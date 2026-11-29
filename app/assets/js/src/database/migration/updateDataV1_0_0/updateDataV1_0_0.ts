@@ -3,6 +3,7 @@ import {
 	getTemplateAlias,
 } from 'utils';
 import { nextFrame } from 'utils/nextFrame';
+import { chunkProgressReporting } from 'utils/asyncAction';
 
 import { measureAsync, measureSync } from 'dev/profiling';
 
@@ -25,15 +26,13 @@ export async function updateDataV1_0_0(
 	data: VersionedDatabaseDataByVersion<'1.0.0'>,
 	reportProgress?: (progress: number) => void,
 ): Promise<VersionedDatabaseDataByVersion<'2.0.0'>> {
-	const reportAddMissingDayTasksProgress = (progress: number) => {
-		reportProgress?.(progress / 2);
-	};
-
-	const reportCollectDayTaskDataProgress = (progress: number) => {
-		const baseProgress = 0.5;
-		const newProgress = progress / 2;
-		reportProgress?.(baseProgress + newProgress);
-	};
+	const [
+		reportAddMissingDayTasksProgress,
+		reportCollectDayTaskDataProgress,
+	] = chunkProgressReporting(
+		reportProgress ?? (() => {}),
+		[0.5, 0.5],
+	);
 
 	const dataWithMissingDayTasks = await measureAsync(
 		'add missing day tasks',

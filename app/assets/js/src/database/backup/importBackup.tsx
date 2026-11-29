@@ -37,12 +37,12 @@ export async function importBackup(): Promise<void> {
 	}
 
 	const importBackupAction = new AsyncAction(async (
-		options,
+		{ reportProgress },
 		data: TaggedVersionedDatabaseData,
 	) => {
 		await measureAsync(
 			'save backup to database',
-			() => saveBackupToDatabase(data, options.reportProgress),
+			() => saveBackupToDatabase(data, reportProgress),
 		);
 	});
 
