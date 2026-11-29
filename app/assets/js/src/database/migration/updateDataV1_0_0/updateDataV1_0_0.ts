@@ -184,6 +184,7 @@ async function collectDayTaskData(
 			};
 		},
 		reportProgress,
+		{ maxUpdates: 25 }
 	);
 
 	return dayTaskData;

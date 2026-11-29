@@ -72,6 +72,7 @@ export async function addMissingDayTasks(
 			]);
 		},
 		reportProgress,
+		{ maxUpdates: 25 }
 	);
 
 	return updatedLegacyData;

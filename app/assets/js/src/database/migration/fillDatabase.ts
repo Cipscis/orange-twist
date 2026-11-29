@@ -40,12 +40,12 @@ export async function fillDatabase(
 	}
 
 	if (reportProgress) {
-		// Report progress up to 100 times
+		// Report progress up to 50 times, but no more than every 100 iterations
 		const minIterationsPerUpdate = 100;
-		const maxIterations = 100;
+		const maxUpdates = 50;
 		const chunkSize = Math.max(
 			minIterationsPerUpdate,
-			Math.ceil(requests.length / maxIterations)
+			Math.ceil(requests.length / maxUpdates)
 		);
 		for (let i = 0; i < requests.length; i += chunkSize) {
 			await getIdbRequestPromise(requests[i]);
@@ -56,4 +56,8 @@ export async function fillDatabase(
 	// This type assertion is safe because each object store at least has its clear request
 	const lastRequest = requests.at(-1)!;
 	await getIdbRequestPromise(lastRequest);
+
+	if (reportProgress) {
+		reportProgress(1);
+	}
 }
