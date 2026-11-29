@@ -299,6 +299,7 @@ async function addMissingDayTasks(
 
 	let progress = 0;
 	let lastFrameUpdate = performance.now();
+	// TODO: Limit to maximum updates as well as target framerate
 	const targetFrameRate = 60;
 	const targetDt = 1_000 / targetFrameRate;
 
