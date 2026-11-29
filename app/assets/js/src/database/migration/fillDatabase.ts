@@ -41,9 +41,11 @@ export async function fillDatabase(
 
 	if (reportProgress) {
 		// Report progress up to 100 times
+		const minIterationsPerUpdate = 100;
+		const maxIterations = 100;
 		const chunkSize = Math.max(
-			100,
-			Math.ceil(requests.length / 100)
+			minIterationsPerUpdate,
+			Math.ceil(requests.length / maxIterations)
 		);
 		for (let i = 0; i < requests.length; i += chunkSize) {
 			await getIdbRequestPromise(requests[i]);
