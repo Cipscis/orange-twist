@@ -33,19 +33,20 @@ export async function addMissingDayTasks(
 	const minIterationsToUpdate = legacyData.data.tasks.length / maxUpdates;
 
 	for (const [index, [, taskInfo]] of legacyData.data.tasks.entries()) {
-		const now = performance.now();
-		const dt = now - lastFrameUpdate;
-		const dIteration = index - lastIterationUpdate;
-		if (
-			reportProgress &&
-			dt > (targetDt) &&
+		if (reportProgress) {
+			const now = performance.now();
+			const dt = now - lastFrameUpdate;
+			const dIteration = index - lastIterationUpdate;
+			if (
+				dt > (targetDt) &&
 			dIteration > minIterationsToUpdate
-		) {
-			progress = index / legacyData.data.tasks.length;
-			reportProgress(progress);
-			await nextFrame();
-			lastFrameUpdate = performance.now();
-			lastIterationUpdate = index;
+			) {
+				progress = index / legacyData.data.tasks.length;
+				reportProgress(progress);
+				await nextFrame();
+				lastFrameUpdate = performance.now();
+				lastIterationUpdate = index;
+			}
 		}
 
 		// First, determine if there is a task status mismatch and, if so, what the day name of the task's final day task is

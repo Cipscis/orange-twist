@@ -2,6 +2,7 @@ import {
 	copyBlob,
 	getTemplateAlias,
 } from 'utils';
+import { nextFrame } from 'utils/nextFrame';
 
 import { measureAsync, measureSync } from 'dev/profiling';
 
@@ -24,9 +25,19 @@ export async function updateDataV1_0_0(
 	data: VersionedDatabaseDataByVersion<'1.0.0'>,
 	reportProgress?: (progress: number) => void,
 ): Promise<VersionedDatabaseDataByVersion<'2.0.0'>> {
+	const reportAddMissingDayTasksProgress = (progress: number) => {
+		reportProgress?.(progress / 2);
+	};
+
+	const reportCollectDayTaskDataProgress = (progress: number) => {
+		const baseProgress = 0.5;
+		const newProgress = progress / 2;
+		reportProgress?.(baseProgress + newProgress);
+	};
+
 	const dataWithMissingDayTasks = await measureAsync(
 		'add missing day tasks',
-		() => addMissingDayTasks(data, reportProgress),
+		() => addMissingDayTasks(data, reportAddMissingDayTasksProgress),
 	);
 	const day = measureSync(
 		'collect day data',
@@ -37,9 +48,14 @@ export async function updateDataV1_0_0(
 		'collect task data',
 		() => collectTaskData(dataWithMissingDayTasks),
 	);
-	const day_task = measureSync(
+	const day_task = await measureAsync(
 		'collect day task data',
-		() => collectDayTaskData(dataWithMissingDayTasks, day, status),
+		() => collectDayTaskData(
+			dataWithMissingDayTasks,
+			day,
+			status,
+			reportCollectDayTaskDataProgress,
+		),
 	);
 	const template = measureSync(
 		'collect template data',
@@ -106,61 +122,97 @@ function collectTaskData(
  *
  * May insert new day information if day tasks are found for days that don't exist in dayData.
  */
-function collectDayTaskData(
+async function collectDayTaskData(
 	legacyData: Readonly<VersionedDatabaseDataByVersion<'1.0.0'>>,
 	dayData: VersionedDatabaseDataByVersion<'2.0.0'>['day'],
-	statusData: Readonly<VersionedDatabaseDataByVersion<'2.0.0'>['status']>
-): VersionedDatabaseDataByVersion<'2.0.0'>['day_task'] {
-	return (legacyData.data['day-tasks'] ?? []).map(
-		([dayTaskKey, dayTaskInfo], id) => {
-			const { dayName, taskId } = decodeDayTaskKey(dayTaskKey);
+	statusData: Readonly<VersionedDatabaseDataByVersion<'2.0.0'>['status']>,
+	reportProgress?: (progress: number) => void,
+): Promise<VersionedDatabaseDataByVersion<'2.0.0'>['day_task']> {
+	const dayTasks = legacyData.data['day-tasks'];
+	if (dayTasks.length === 0) {
+		return [];
+	}
 
-			const dayId = (() => {
-				const dayId = getDayIdByName(dayName, dayData);
-				// If a day already exists, reuse its ID.
-				if (typeof dayId === 'number') {
-					return dayId;
-				}
+	const dayTaskData: VersionedDatabaseDataByVersion<'2.0.0'>['day_task'] = [];
 
-				// Otherwise, construct a new day and insert it, then use that ID
-				const nextId = Math.max(...Object.values(dayData).map(({ id }) => id));
-				const [year, month, dayNumber] = getDayNameParts(dayName);
-				dayData[nextId] = {
-					id: nextId,
-					year,
-					month,
-					day: dayNumber,
-					note: '',
-				};
-				return nextId;
-			})();
+	let progress = 0;
 
-			// Construct the day task's sortIndex based on its position in the day's array of tasks
-			const sortIndex = (() => {
-				const legacyDayInfo = (legacyData.data.days ?? []).find(([name]) => name === dayName)?.[1];
-				if (!legacyDayInfo) {
-					return null;
-				}
+	let lastFrameUpdate = performance.now();
+	const targetFrameRate = 60;
+	const targetDt = 1_000 / targetFrameRate;
 
-				const dayTaskIndex = legacyDayInfo.tasks.indexOf(taskId);
-				if (dayTaskIndex === -1) {
-					return null;
-				}
+	let lastIterationUpdate = 0;
+	const maxUpdates = 100;
+	const minIterationsToUpdate = legacyData.data.tasks.length / maxUpdates;
 
-				return dayTaskIndex;
-			})();
-
-			return {
-				id: id + 1, // IndexedDB IDs start from 1, so increment here to match,
-				day: dayId,
-				task: taskId,
-				note: dayTaskInfo.note,
-				status: getStatusIdByName(dayTaskInfo.status, statusData),
-				summary: ('summary' in dayTaskInfo) ? dayTaskInfo.summary : '',
-				sortIndex,
-			};
+	for (const [index, [dayTaskKey, dayTaskInfo]] of dayTasks.entries()) {
+		if (reportProgress) {
+			const now = performance.now();
+			const dt = now - lastFrameUpdate;
+			const dIteration = index - lastIterationUpdate;
+			if (
+				dt > (targetDt) &&
+				dIteration > minIterationsToUpdate
+			) {
+				progress = index / dayTasks.length;
+				reportProgress(progress);
+				await nextFrame();
+				lastFrameUpdate = performance.now();
+				lastIterationUpdate = index;
+			}
 		}
-	);
+
+		const { dayName, taskId } = decodeDayTaskKey(dayTaskKey);
+
+		const dayId = (() => {
+			const dayId = getDayIdByName(dayName, dayData);
+			// If a day already exists, reuse its ID.
+			if (typeof dayId === 'number') {
+				return dayId;
+			}
+
+			// Otherwise, construct a new day and insert it, then use that ID
+			const nextId = Math.max(...Object.values(dayData).map(({ id }) => id));
+			const [year, month, dayNumber] = getDayNameParts(dayName);
+			dayData[nextId] = {
+				id: nextId,
+				year,
+				month,
+				day: dayNumber,
+				note: '',
+			};
+			return nextId;
+		})();
+
+		// Construct the day task's sortIndex based on its position in the day's array of tasks
+		const sortIndex = (() => {
+			const legacyDayInfo = (legacyData.data.days ?? []).find(([name]) => name === dayName)?.[1];
+			if (!legacyDayInfo) {
+				return null;
+			}
+
+			const dayTaskIndex = legacyDayInfo.tasks.indexOf(taskId);
+			if (dayTaskIndex === -1) {
+				return null;
+			}
+
+			return dayTaskIndex;
+		})();
+
+		// IndexedDB IDs start from 1, so increment here to match
+		const id = index + 1;
+		dayTaskData[id] = {
+			id,
+			day: dayId,
+			task: taskId,
+			note: dayTaskInfo.note,
+			status: getStatusIdByName(dayTaskInfo.status, statusData),
+			summary: ('summary' in dayTaskInfo) ? dayTaskInfo.summary : '',
+			sortIndex,
+		};
+	}
+
+	return dayTaskData;
 }
 
 /**
