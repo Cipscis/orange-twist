@@ -2,8 +2,7 @@ import {
 	copyBlob,
 	getTemplateAlias,
 } from 'utils';
-import { nextFrame } from 'utils/nextFrame';
-import { chunkProgressReporting } from 'utils/asyncAction';
+import { chunkProgressReporting, iterateWithProgress } from 'utils/asyncAction';
 
 import { measureAsync, measureSync } from 'dev/profiling';
 
@@ -30,7 +29,7 @@ export async function updateDataV1_0_0(
 		reportAddMissingDayTasksProgress,
 		reportCollectDayTaskDataProgress,
 	] = chunkProgressReporting(
-		reportProgress ?? (() => {}),
+		reportProgress,
 		[0.5, 0.5],
 	);
 
@@ -134,82 +133,58 @@ async function collectDayTaskData(
 
 	const dayTaskData: VersionedDatabaseDataByVersion<'2.0.0'>['day_task'] = [];
 
-	let progress = 0;
+	await iterateWithProgress(
+		dayTasks,
+		([dayTaskKey, dayTaskInfo], index) => {
+			const { dayName, taskId } = decodeDayTaskKey(dayTaskKey);
 
-	let lastFrameUpdate = performance.now();
-	const targetFrameRate = 60;
-	const targetDt = 1_000 / targetFrameRate;
+			const dayId = (() => {
+				const dayId = getDayIdByName(dayName, dayData);
+				// If a day already exists, reuse its ID.
+				if (typeof dayId === 'number') {
+					return dayId;
+				}
 
-	let lastIterationUpdate = 0;
-	const maxUpdates = 100;
-	const minIterationsToUpdate = legacyData.data.tasks.length / maxUpdates;
+				// Otherwise, construct a new day and insert it, then use that ID
+				const nextId = Math.max(...Object.values(dayData).map(({ id }) => id));
+				const [year, month, dayNumber] = getDayNameParts(dayName);
+				dayData[nextId] = {
+					id: nextId,
+					year,
+					month,
+					day: dayNumber,
+					note: '',
+				};
+				return nextId;
+			})();
 
-	for (const [index, [dayTaskKey, dayTaskInfo]] of dayTasks.entries()) {
-		if (reportProgress) {
-			const now = performance.now();
-			const dt = now - lastFrameUpdate;
-			const dIteration = index - lastIterationUpdate;
-			if (
-				dt > (targetDt) &&
-				dIteration > minIterationsToUpdate
-			) {
-				progress = index / dayTasks.length;
-				reportProgress(progress);
-				await nextFrame();
-				lastFrameUpdate = performance.now();
-				lastIterationUpdate = index;
-			}
-		}
+			// Construct the day task's sortIndex based on its position in the day's array of tasks
+			const sortIndex = (() => {
+				const legacyDayInfo = (legacyData.data.days ?? []).find(([name]) => name === dayName)?.[1];
+				if (!legacyDayInfo) {
+					return null;
+				}
 
-		const { dayName, taskId } = decodeDayTaskKey(dayTaskKey);
+				const dayTaskIndex = legacyDayInfo.tasks.indexOf(taskId);
+				if (dayTaskIndex === -1) {
+					return null;
+				}
 
-		const dayId = (() => {
-			const dayId = getDayIdByName(dayName, dayData);
-			// If a day already exists, reuse its ID.
-			if (typeof dayId === 'number') {
-				return dayId;
-			}
+				return dayTaskIndex;
+			})();
 
-			// Otherwise, construct a new day and insert it, then use that ID
-			const nextId = Math.max(...Object.values(dayData).map(({ id }) => id));
-			const [year, month, dayNumber] = getDayNameParts(dayName);
-			dayData[nextId] = {
-				id: nextId,
-				year,
-				month,
-				day: dayNumber,
-				note: '',
+			dayTaskData[index] = {
+				id: index + 1, // IndexedDB IDs start from 1, so increment here to match
+				day: dayId,
+				task: taskId,
+				note: dayTaskInfo.note,
+				status: getStatusIdByName(dayTaskInfo.status, statusData),
+				summary: ('summary' in dayTaskInfo) ? dayTaskInfo.summary : '',
+				sortIndex,
 			};
-			return nextId;
-		})();
-
-		// Construct the day task's sortIndex based on its position in the day's array of tasks
-		const sortIndex = (() => {
-			const legacyDayInfo = (legacyData.data.days ?? []).find(([name]) => name === dayName)?.[1];
-			if (!legacyDayInfo) {
-				return null;
-			}
-
-			const dayTaskIndex = legacyDayInfo.tasks.indexOf(taskId);
-			if (dayTaskIndex === -1) {
-				return null;
-			}
-
-			return dayTaskIndex;
-		})();
-
-		// IndexedDB IDs start from 1, so increment here to match
-		const id = index + 1;
-		dayTaskData[id] = {
-			id,
-			day: dayId,
-			task: taskId,
-			note: dayTaskInfo.note,
-			status: getStatusIdByName(dayTaskInfo.status, statusData),
-			summary: ('summary' in dayTaskInfo) ? dayTaskInfo.summary : '',
-			sortIndex,
-		};
-	}
+		},
+		reportProgress,
+	);
 
 	return dayTaskData;
 }

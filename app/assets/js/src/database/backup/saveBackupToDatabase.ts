@@ -1,4 +1,3 @@
-import { nextFrame } from 'utils/nextFrame';
 import { chunkProgressReporting } from 'utils/asyncAction';
 
 import { measureAsync } from 'dev/profiling';
@@ -14,9 +13,6 @@ export async function saveBackupToDatabase(
 	data: TaggedVersionedDatabaseData,
 	reportProgress: (progress: number) => void,
 ): Promise<void> {
-	reportProgress(0);
-	await nextFrame();
-
 	const [
 		reportUpdateProgress,
 		reportFillProgress,

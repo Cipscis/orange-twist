@@ -3,6 +3,8 @@ import type { AsyncAction } from './AsyncAction';
 /**
  * Construct functions for reporting progress of individual sections of an asynchronous action. This is intended to be used with {@linkcode AsyncAction}'s progress reporting functionality, if an action has multiple steps that need their progress reported in different ways.
  *
+ * If `reportProgress` is undefined, returns an empty array.
+ *
  * @example
  * ```ts
  * const [
@@ -15,9 +17,13 @@ import type { AsyncAction } from './AsyncAction';
  * ```
  */
 export function chunkProgressReporting(
-	reportProgress: (progress: number) => void,
+	reportProgress: ((progress: number) => void) | undefined,
 	segments: readonly number[],
 ): readonly ((progress: number) => void)[] {
+	if (!reportProgress) {
+		return [];
+	}
+
 	let base = 0;
 	const sum = segments.reduce((a, b) => a + b, 0);
 

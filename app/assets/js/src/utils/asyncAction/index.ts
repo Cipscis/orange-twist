@@ -13,6 +13,7 @@ export {
 } from './SettableLiveData';
 
 export { chunkProgressReporting } from './chunkProgressReporting';
+export { iterateWithProgress } from './iterateWithProgress';
 
 export {
 	useAsyncAction,

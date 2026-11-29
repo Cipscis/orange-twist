@@ -1,11 +1,11 @@
 import { getCurrentDateDayName } from 'utils/getCurrentDateDayName';
-import { nextFrame } from 'utils/nextFrame';
 
 import type { VersionedDatabaseDataByVersion } from '../../types';
 import { getDayName, getDayNameParts } from '../../utils';
 
 import { encodeDayTaskKey } from './encodeDayTaskKey';
 import { decodeDayTaskKey } from './decodeDayTaskKey';
+import { iterateWithProgress } from 'utils/asyncAction';
 
 /**
  * If a task has a status that isn't recorded in its final day task, then it requires a new day task to be created during migration to record that status. If the task's final day task is today or later, then that day task may require a new day for it to be created on.
@@ -22,84 +22,57 @@ export async function addMissingDayTasks(
 
 	const updatedLegacyData = structuredClone(legacyData);
 
-	let progress = 0;
+	await iterateWithProgress(
+		legacyData.data.tasks,
+		([, taskInfo]) => {
+			// First, determine if there is a task status mismatch and, if so, what the day name of the task's final day task is
+			const [taskStatusMismatch, finalDayTaskDayName] = getTaskStatusMismatch(
+				taskInfo,
+				legacyData.data['day-tasks'],
+			);
 
-	let lastFrameUpdate = performance.now();
-	const targetFrameRate = 60;
-	const targetDt = 1_000 / targetFrameRate;
-
-	let lastIterationUpdate = 0;
-	const maxUpdates = 100;
-	const minIterationsToUpdate = legacyData.data.tasks.length / maxUpdates;
-
-	for (const [index, [, taskInfo]] of legacyData.data.tasks.entries()) {
-		if (reportProgress) {
-			const now = performance.now();
-			const dt = now - lastFrameUpdate;
-			const dIteration = index - lastIterationUpdate;
-			if (
-				dt > (targetDt) &&
-			dIteration > minIterationsToUpdate
-			) {
-				progress = index / legacyData.data.tasks.length;
-				reportProgress(progress);
-				await nextFrame();
-				lastFrameUpdate = performance.now();
-				lastIterationUpdate = index;
+			// We only need to do anything if there is a task status mismatch
+			if (!taskStatusMismatch) {
+				return;
 			}
-		}
 
-		// First, determine if there is a task status mismatch and, if so, what the day name of the task's final day task is
-		const [taskStatusMismatch, finalDayTaskDayName] = getTaskStatusMismatch(
-			taskInfo,
-			legacyData.data['day-tasks'],
-		);
+			// Determine what day name to use for the new day task, based on the task's final day task and today's date
+			const dayNameToUse = getDayNameForStatusMismatchDayTask(finalDayTaskDayName);
 
-		// We only need to do anything if there is a task status mismatch
-		if (!taskStatusMismatch) {
-			continue;
-		}
+			// If the day doesn't exist, create it
+			let dayToUse = updatedLegacyData.data.days.find(
+				([dayName]) => dayName === dayNameToUse
+			)?.[1];
+			if (!dayToUse) {
+				dayToUse = {
+					name: dayNameToUse,
+					note: '',
+					tasks: [],
+				};
+				updatedLegacyData.data.days.push([
+					dayNameToUse,
+					dayToUse,
+				]);
+			}
 
-		// Determine what day name to use for the new day task, based on the task's final day task and today's date
-		const dayNameToUse = getDayNameForStatusMismatchDayTask(finalDayTaskDayName);
+			// This type assertion is safe because the data is only used for migration, and we are assuring coherence by also creating a day task
+			(dayToUse.tasks as typeof dayToUse.tasks[number][]).push(taskInfo.id);
 
-		// If the day doesn't exist, create it
-		let dayToUse = updatedLegacyData.data.days.find(
-			([dayName]) => dayName === dayNameToUse
-		)?.[1];
-		if (!dayToUse) {
-			dayToUse = {
-				name: dayNameToUse,
-				note: '',
-				tasks: [],
+			// Create a new day task
+			const newDayTask: VersionedDatabaseDataByVersion<'1.0.0'>['data']['day-tasks'][number][1] = {
+				dayName: dayNameToUse,
+				taskId: taskInfo.id,
+				status: taskInfo.status,
+				summary: null,
+				note: 'This day task was created automatically during database migration, to ensure the task\'s final status is unchanged.',
 			};
-			updatedLegacyData.data.days.push([
-				dayNameToUse,
-				dayToUse,
+			updatedLegacyData.data['day-tasks'].push([
+				encodeDayTaskKey(newDayTask),
+				newDayTask,
 			]);
-		}
-
-		// This type assertion is safe because the data is only used for migration, and we are assuring coherence by also creating a day task
-		(dayToUse.tasks as typeof dayToUse.tasks[number][]).push(taskInfo.id);
-
-		// Create a new day task
-		const newDayTask: VersionedDatabaseDataByVersion<'1.0.0'>['data']['day-tasks'][number][1] = {
-			dayName: dayNameToUse,
-			taskId: taskInfo.id,
-			status: taskInfo.status,
-			summary: null,
-			note: 'This day task was created automatically during database migration, to ensure the task\'s final status is unchanged.',
-		};
-		updatedLegacyData.data['day-tasks'].push([
-			encodeDayTaskKey(newDayTask),
-			newDayTask,
-		]);
-	}
-
-	if (reportProgress) {
-		reportProgress(1);
-		await nextFrame();
-	}
+		},
+		reportProgress,
+	);
 
 	return updatedLegacyData;
 }
