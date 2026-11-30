@@ -1,24 +1,21 @@
 import * as z from 'zod/mini';
 
-import { isZodSchemaType } from 'utils';
+import { isZodSchemaType } from 'utils/isZodSchemaType';
 
 import { ChangeEntityType, ChangeType } from './types';
 import { noticeChange, noticeImport } from './liveAccessManager';
 
-const changeTypeSchema = z.enum(Object.values(ChangeType));
-const changeEntityTypeSchema = z.enum(Object.values(ChangeEntityType));
-const qualifiedChangeEntitySchema = z.object({
-	type: z.readonly(changeEntityTypeSchema),
-	id: z.readonly(z.number()),
-});
-const changeMessageSchema = z.tuple([
-	changeTypeSchema,
-	qualifiedChangeEntitySchema,
-]);
-
 const syncMessageSchema = z.union([
-	changeMessageSchema,
 	z.literal('import'),
+	z.tuple([
+		z.enum(Object.values(ChangeType)),
+		z.object({
+			type: z.readonly(
+				z.enum(Object.values(ChangeEntityType))
+			),
+			id: z.readonly(z.number()),
+		}),
+	]),
 ]);
 type SyncMessage = z.infer<typeof syncMessageSchema>;
 const isSyncMessage = isZodSchemaType(syncMessageSchema);

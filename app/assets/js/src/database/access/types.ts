@@ -14,9 +14,7 @@ export type ChangeEntityType = EnumTypeOf<typeof ChangeEntityType>;
 /**
  * A trimmed down representation of an item that can be observed for database changes.
  */
-export interface QualifiedChangeEntity<
-	T extends ChangeEntityType = ChangeEntityType
-> {
+export interface QualifiedChangeEntity<T extends ChangeEntityType> {
 	readonly type: T;
 	readonly id: number;
 }
