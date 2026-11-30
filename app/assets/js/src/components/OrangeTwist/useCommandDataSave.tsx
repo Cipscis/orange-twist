@@ -10,7 +10,6 @@ import {
 } from 'registers/keyboard-shortcuts';
 
 import { save, type SaveAction } from 'database';
-import { syncUpdate } from 'sync';
 
 import * as ui from 'ui';
 import { Loader } from 'components/shared';
@@ -57,8 +56,6 @@ export function useCommandDataSave(): void {
 					duration: 2000,
 					id,
 				});
-
-				syncUpdate();
 			} catch (e) {
 				ui.alert('Failed to save', {
 					id,
