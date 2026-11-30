@@ -1,7 +1,7 @@
-import type { AsyncAction } from './AsyncAction';
-
 import type { DefaultsFor } from 'utils/DefaultsFor';
 import { nextFrame } from 'utils/nextFrame';
+
+import type { AsyncAction } from './AsyncAction';
 
 export interface IterateWithProgressOptions {
 	targetFrameRate?: number;

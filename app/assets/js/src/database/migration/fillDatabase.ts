@@ -48,8 +48,8 @@ export async function fillDatabase(
 			Math.ceil(requests.length / maxUpdates)
 		);
 		for (let i = 0; i < requests.length; i += chunkSize) {
-			await getIdbRequestPromise(requests[i]);
-			reportProgress(i / requests.length);
+			getIdbRequestPromise(requests[i])
+				.then(() => reportProgress(i / requests.length));
 		}
 	}
 
