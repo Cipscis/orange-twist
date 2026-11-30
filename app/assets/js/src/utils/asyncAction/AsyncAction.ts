@@ -45,7 +45,8 @@ export class AsyncAction<T, A extends unknown[] = []> extends EventTarget {
 		return this.#state;
 	}
 
-	#abortController: AbortController | null;
+	#startAbortController: AbortController | null;
+	#finishedAbortController: AbortController | null;
 
 	#start: AsyncActionFn<T, A>;
 
@@ -63,13 +64,15 @@ export class AsyncAction<T, A extends unknown[] = []> extends EventTarget {
 			progress: null,
 		};
 
-		this.#abortController = null;
+		this.#startAbortController = null;
+		this.#finishedAbortController = null;
+		this.#finished = null;
 
 		this.#start = fn;
 	}
 
 	#reportProgress(options: number | AsyncActionProgressOptions): void {
-		if (!this.#abortController) {
+		if (!this.#startAbortController) {
 			// No action is in progress
 			return;
 		}
@@ -93,15 +96,66 @@ export class AsyncAction<T, A extends unknown[] = []> extends EventTarget {
 		this.dispatchEvent(new ProgressEvent('progress', eventInit));
 	}
 
+	#finished: Promise<T> | null;
+	/**
+	 * A {@linkcode Promise} that will resolve to the result of the current or next call to {@linkcode AsyncAction.start start}. If the action is aborted or encounters an error, this {@linkcode Promise} will reject instead.
+	 */
+	get finished(): Promise<T> {
+		if (this.#finished) {
+			return this.#finished;
+		}
+
+		this.#finishedAbortController = new AbortController();
+		const { signal } = this.#finishedAbortController;
+
+		const { promise, resolve, reject } = Promise.withResolvers<T>();
+
+		this.addEventListener(
+			'load',
+			function () {
+				resolve(this.state.data);
+			},
+			{ signal },
+		);
+		this.addEventListener(
+			'error',
+			function () {
+				reject(this.state.error);
+			},
+			{ signal },
+		);
+		this.addEventListener(
+			'abort',
+			function () {
+				reject(new Error('Action was aborted'));
+			},
+			{ signal },
+		);
+		this.addEventListener('loadend', () => {
+			if (this.#finishedAbortController) {
+				this.#finished = null;
+				this.#finishedAbortController.abort();
+				this.#finishedAbortController = null;
+			}
+		});
+
+		this.#finished = promise;
+		return this.#finished;
+	}
+
 	/**
 	 * Handle loading the data, updating the internal {@linkcode AsyncActionState}, and firing the relevant `'loadstart'`, `'load'`, `'error'`, and `'loadend'` {@linkcode ProgressEvent}s.
+	 *
+	 * The {@linkcode Promise} returned from `start()` will always resolve to `undefined`, even if the action is aborted or enters an error state.
+	 *
+	 * @see {@linkcode AsyncAction.finished finished} For a {@linkcode Promise} that can resolve to a useful value, or reject on action failure.
 	 */
 	async start(options?: AsyncActionStartOptions, ...args: A): Promise<void> {
 		this.abort();
 
-		this.#abortController = new AbortController();
+		this.#startAbortController = new AbortController();
 
-		const signals = [this.#abortController.signal];
+		const signals = [this.#startAbortController.signal];
 		if (options?.signal) {
 			signals.push(options.signal);
 		}
@@ -164,23 +218,28 @@ export class AsyncAction<T, A extends unknown[] = []> extends EventTarget {
 			};
 			this.dispatchEvent(new ProgressEvent('error'));
 		} finally {
-			this.#abortController = null;
+			this.#startAbortController = null;
 			this.dispatchEvent(new ProgressEvent('loadend'));
 		}
 	}
 
 	abort(): void {
-		if (!this.#abortController) {
+		if (!this.#startAbortController) {
 			// No action is in progress, so there's nothing to abort
 			return;
 		}
 
-		this.#abortController.abort();
-		this.#abortController = null;
+		this.#startAbortController.abort();
+		this.#startAbortController = null;
 	}
 
 	[Symbol.dispose](): void {
 		this.abort();
+
+		if (this.#finishedAbortController) {
+			this.#finishedAbortController.abort();
+			this.#finishedAbortController = null;
+		}
 	}
 }
 
