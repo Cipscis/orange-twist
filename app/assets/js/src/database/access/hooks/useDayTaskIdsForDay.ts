@@ -8,11 +8,8 @@ import {
 } from 'utils/asyncAction';
 
 import { loadDayTaskIdsForDay } from '../loadDayTaskIdsForDay';
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from '../liveAccessManager';
+import { ChangeEntityType, ChangeType } from '../types';
+import { addChangeListener } from '../liveAccessManager';
 
 /**
  * Attempts to load a list of all day task IDs for a given day. Provides an {@linkcode AsyncActionState} representing the state of that loading operation.

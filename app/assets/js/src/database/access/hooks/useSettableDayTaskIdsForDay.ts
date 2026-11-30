@@ -12,11 +12,8 @@ import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
 
 import { loadDayTaskIdsForDay } from '../loadDayTaskIdsForDay';
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from '../liveAccessManager';
+import { ChangeEntityType, ChangeType } from '../types';
+import { addChangeListener } from '../liveAccessManager';
 import { SaveType, type SaveAction } from '../SaveAction';
 
 /**

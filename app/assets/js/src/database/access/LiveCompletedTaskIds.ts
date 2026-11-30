@@ -2,11 +2,8 @@ import { LiveData } from 'utils/asyncAction';
 
 import { loadAllStatuses } from './loadAllStatuses';
 import { loadTaskIdsForStatuses, TaskSortingMethod } from './loadTaskIdsForStatuses';
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from './liveAccessManager';
+import { ChangeEntityType, ChangeType } from './types';
+import { addChangeListener } from './liveAccessManager';
 
 /**
  * Provides live access to a list of all task IDs for tasks with a status that has marked them as completed. This list is sorted in reverse chronological order according to the day associated with those tasks' canonical day tasks.

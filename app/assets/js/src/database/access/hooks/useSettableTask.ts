@@ -13,11 +13,8 @@ import { Command } from 'types/Command';
 import type { Task } from '../../types';
 
 import { loadTask } from '../loadTask';
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from '../liveAccessManager';
+import { ChangeEntityType, ChangeType } from '../types';
+import { addChangeListener } from '../liveAccessManager';
 import { SaveType } from '../SaveAction';
 
 /**

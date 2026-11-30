@@ -2,11 +2,8 @@ import { LiveData } from 'utils/asyncAction';
 
 import type { Task } from '../types';
 import { loadAllTasks } from './loadAllTasks';
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from './liveAccessManager';
+import { ChangeEntityType, ChangeType } from './types';
+import { addChangeListener } from './liveAccessManager';
 
 /**
  * Provides live access to a list of all tasks, sorted according to their `sortIndex` property.

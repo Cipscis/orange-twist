@@ -7,11 +7,8 @@ import {
 	useAsyncAction,
 } from 'utils/asyncAction';
 
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from '../liveAccessManager';
+import { ChangeEntityType, ChangeType } from '../types';
+import { addChangeListener } from '../liveAccessManager';
 import { loadAllDays } from '../loadAllDays';
 
 /**
