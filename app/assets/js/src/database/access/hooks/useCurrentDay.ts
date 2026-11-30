@@ -10,11 +10,8 @@ import {
 import type { Day } from '../../types';
 
 import { loadCurrentDay } from '../loadCurrentDay';
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from '../liveAccessManager';
+import { ChangeEntityType, ChangeType } from '../types';
+import { addChangeListener } from '../liveAccessManager';
 
 /**
  * Provides an {@linkcode AsyncActionState} that immediately requests the current day. If it doesn't already exist, then it will be constructed.

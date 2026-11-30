@@ -2,11 +2,8 @@ import { AsyncActionStateType, LiveData } from 'utils/asyncAction';
 
 import type { Status } from '../types';
 
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from './liveAccessManager';
+import { ChangeEntityType, ChangeType } from './types';
+import { addChangeListener } from './liveAccessManager';
 import { loadStatusForTask } from './loadStatusForTask';
 import { loadStatus } from './loadStatus';
 

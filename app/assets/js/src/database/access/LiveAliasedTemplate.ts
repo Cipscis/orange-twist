@@ -1,11 +1,8 @@
 import { AsyncActionStateType, LiveData } from 'utils/asyncAction';
 
 import type { Template } from '../types';
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from './liveAccessManager';
+import { ChangeEntityType, ChangeType } from './types';
+import { addChangeListener } from './liveAccessManager';
 
 import { loadTemplateByAlias } from './loadTemplateByAlias';
 

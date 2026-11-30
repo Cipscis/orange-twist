@@ -3,7 +3,6 @@ import { getCurrentDate } from 'utils/getCurrentDate';
 import { createImageHash } from 'utils/createImageHash';
 
 import { ObjectStoreName } from '../metadata';
-import { getDayNameParts } from '../utils';
 import {
 	addDayInternal,
 	addDayTaskInternal,
@@ -24,11 +23,8 @@ import {
 
 import { SaveType, type SaveAction } from './SaveAction';
 import { requestTransaction } from './requestTransaction';
-import {
-	ChangeEntityType,
-	ChangeType,
-	noticeChange,
-} from './liveAccessManager';
+import { ChangeEntityType, ChangeType } from './types';
+import { noticeChange } from './liveAccessManager';
 
 /**
  * Process any number of {@linkcode SaveAction}s.

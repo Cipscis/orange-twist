@@ -4,11 +4,8 @@ import { sortBySortIndex } from 'utils/sortBySortIndex';
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
 
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from './liveAccessManager';
+import { ChangeEntityType, ChangeType } from './types';
+import { addChangeListener } from './liveAccessManager';
 import { SaveType } from './SaveAction';
 
 import { loadAllTemplates } from './loadAllTemplates';

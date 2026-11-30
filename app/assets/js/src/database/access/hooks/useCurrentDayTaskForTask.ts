@@ -12,11 +12,8 @@ import type { DayTask } from '../../types';
 
 import { loadDayByDate } from '../loadDayByDate';
 import { loadDayTaskForDayAndTask } from '../loadDayTaskForDayAndTask';
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from '../liveAccessManager';
+import { ChangeEntityType, ChangeType } from '../types';
+import { addChangeListener } from '../liveAccessManager';
 
 /**
  * Provides an {@linkcode AsyncActionState} that immediately requests the day task for a specified task and the current day.

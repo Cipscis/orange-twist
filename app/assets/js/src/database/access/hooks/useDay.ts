@@ -10,11 +10,8 @@ import {
 import type { Day } from '../../types';
 
 import { loadDay } from '../loadDay';
-import {
-	addChangeListener,
-	ChangeEntityType,
-	ChangeType,
-} from '../liveAccessManager';
+import { ChangeEntityType, ChangeType } from '../types';
+import { addChangeListener } from '../liveAccessManager';
 
 /**
  * Attempts to load a specified day immediately, and reloads it if it is changed in the database. Provides an {@linkcode AsyncActionState} representing the state of that loading operation.

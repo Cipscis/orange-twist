@@ -5,9 +5,8 @@ import {
 	test,
 } from '@jest/globals';
 
+import { ChangeEntityType, ChangeType } from './types';
 import {
-	ChangeEntityType,
-	ChangeType,
 	addChangeListener,
 	noticeChange,
 	removeChangeListener,
