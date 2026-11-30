@@ -1,9 +1,12 @@
+import type { DefaultsFor } from 'utils/DefaultsFor';
+
 import {
 	ChangeEntityType,
 	ChangeType,
 	type ChangeEntity,
 	type QualifiedChangeEntity,
 } from './types';
+import { syncChange } from './syncManager';
 
 /**
  * Internal record of {@linkcode EventTarget}s for various observable objects.
@@ -16,13 +19,34 @@ export const eventTargetLookup = {
 	[ChangeEntityType.IMAGE]: new Map<number | null, EventTarget>(),
 };
 
+export interface NoticeChangeOptions {
+	/**
+	 * Whether or not to sync changes across other tabs via {@linkcode BroadcastChannel}.
+	 *
+	 * @default true
+	 */
+	sync?: boolean;
+}
+
+const defaults = {
+	sync: true,
+} as const satisfies DefaultsFor<NoticeChangeOptions>;
+
 /**
  * Trigger an event tracking a type of change against a specified item, causing any listeners for that type of change against that item to fire.
  */
 export function noticeChange<T extends ChangeEntityType>(
 	eventType: ChangeType,
-	{ type, id }: QualifiedChangeEntity<T>
+	entity: QualifiedChangeEntity<T>,
+	options?: NoticeChangeOptions,
 ): void {
+	const { sync } = {
+		...defaults,
+		...options,
+	};
+
+	const { type, id } = entity;
+
 	const allChangeTarget = eventTargetLookup[type].get(null);
 	if (allChangeTarget) {
 		allChangeTarget.dispatchEvent(new Event(eventType));
@@ -32,12 +56,21 @@ export function noticeChange<T extends ChangeEntityType>(
 	if (changeTarget) {
 		changeTarget.dispatchEvent(new Event(eventType));
 	}
+
+	if (sync) {
+		syncChange([eventType, entity]);
+	}
 }
 
 /**
  * Trigger deletion, then addition of every sort of item, since an import means an entirely new set of data.
  */
-export function noticeImport(): void {
+export function noticeImport(options?: NoticeChangeOptions): void {
+	const { sync } = {
+		...defaults,
+		...options,
+	};
+
 	for (const type of Object.values(ChangeEntityType)) {
 		for (const changeType of [ChangeType.DELETE, ChangeType.ADD]) {
 			const allChangeTarget = eventTargetLookup[type].get(null);
@@ -45,6 +78,10 @@ export function noticeImport(): void {
 				allChangeTarget.dispatchEvent(new Event(changeType));
 			}
 		}
+	}
+
+	if (sync) {
+		syncChange('import');
 	}
 }
 
