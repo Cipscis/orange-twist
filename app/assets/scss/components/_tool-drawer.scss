@@ -75,11 +75,8 @@ $_animation-speed: animation.$speed-fast;
 		// Match button height
 		--tool-drawer-toggle-size: 2rem;
 		height: var(--tool-drawer-toggle-size);
-		// Don't completely fill gutter if it can be avoided, but also don't get too narrow
-		width: max(
-			calc(var(--layout-gutter) * 0.8),
-			var(--tool-drawer-toggle-size)
-		);
+		// This can make the toggle overflow its grid column on narrow viewports, but that is intentional
+		width: var(--tool-drawer-toggle-size);
 
 		border: 1px solid var(--accent);
 
