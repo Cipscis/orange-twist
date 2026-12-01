@@ -41,15 +41,17 @@ export async function getDatabase(
 		// The version we want to use now is newer than the old one
 		existingDbVersion < dbVersion
 	);
+
+	const progressSegments = [0.5, 0.5];
 	const updateDataAction = new AsyncAction(
 		async ({ reportProgress }) => {
-			const [reportFirstHalfProgress] = chunkProgressReporting(
+			const [reportFirstStepProgress] = chunkProgressReporting(
 				reportProgress,
-				[0.5, 0.5]
+				progressSegments,
 			);
 
 			const updatedData = dbNeedsUpdatedData
-				? await updatePersistedData(reportFirstHalfProgress)
+				? await updatePersistedData(reportFirstStepProgress)
 				: null;
 
 			return updatedData;
@@ -86,20 +88,23 @@ export async function getDatabase(
 			try {
 				const fillDatabaseAction = new AsyncAction(
 					({ reportProgress }) => {
-						const [, reportSecondHalfProgress] = chunkProgressReporting(
+						const [, reportSecondStepProgress] = chunkProgressReporting(
 							reportProgress,
-							[0.5, 0.5]
+							progressSegments,
 						);
 
-						reportSecondHalfProgress(0);
-						return fillDatabase(db, updatedData, reportSecondHalfProgress);
+						reportSecondStepProgress(0);
+						return fillDatabase(db, updatedData, reportSecondStepProgress);
 					}
 				);
 
 				if (dbNeedsUpdatedData) {
 					ui.alert(<>
 						<span>Updating data...</span>
-						<ActionProgress action={fillDatabaseAction} />
+						<ActionProgress
+							action={fillDatabaseAction}
+							defaultValue={progressSegments[0]}
+						/>
 					</>, {
 						id: alertId,
 						duration: null,
@@ -108,6 +113,12 @@ export async function getDatabase(
 
 				fillDatabaseAction.start();
 				await fillDatabaseAction.finished;
+
+				if (dbNeedsUpdatedData) {
+					ui.alert(<>
+						<span>Updated data</span>
+					</>, { id: alertId });
+				}
 			} catch (e) {
 				reject(e);
 			}

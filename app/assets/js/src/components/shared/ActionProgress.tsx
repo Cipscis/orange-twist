@@ -4,6 +4,7 @@ import { type AsyncAction, useAsyncAction } from 'utils/asyncAction';
 
 export interface ActionProgressProps<T, A extends unknown[]> {
 	action: AsyncAction<T, A>;
+	defaultValue?: number;
 }
 
 /**
@@ -12,12 +13,24 @@ export interface ActionProgressProps<T, A extends unknown[]> {
 export function ActionProgress<T, A extends unknown[]>(props: ActionProgressProps<T, A>): JSX.Element | null {
 	const {
 		action,
+		defaultValue,
 	} = props;
 
 	const state = useAsyncAction(action);
 
-	return <progress
-		max={1}
-		value={state.progress ?? 0}
-	/>;
+	if (state.progress !== null) {
+		return <progress
+			max={1}
+			value={state.progress}
+		/>;
+	}
+
+	if (typeof defaultValue !== 'undefined') {
+		return <progress
+			max={1}
+			value={defaultValue}
+		/>;
+	}
+
+	return null;
 }
