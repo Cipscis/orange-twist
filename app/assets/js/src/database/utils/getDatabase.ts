@@ -100,15 +100,15 @@ export async function getDatabase(
 						action: fillDatabaseAction,
 						defaultValue: progressSegments[0],
 						id: alertId,
+						autoClear: {
+							successMessage: 'Updated data',
+							failureMessage: 'Writing updated data to database failed',
+						},
 					});
 				}
 
 				fillDatabaseAction.start();
 				await fillDatabaseAction.finished;
-
-				if (dbNeedsUpdatedData) {
-					ui.alert('Updated data', { id: alertId });
-				}
 			} catch (e) {
 				reject(e);
 			}
