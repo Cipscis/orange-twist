@@ -7,7 +7,7 @@ import { AsyncAction } from 'utils/asyncAction';
 import { measureAsync } from 'dev/profiling';
 
 import * as ui from 'ui';
-import { ActionProgress, Loader } from 'components/shared';
+import { Loader } from 'components/shared';
 
 import type { TaggedVersionedDatabaseData } from '../types';
 import { noticeImport } from '../access';
@@ -46,12 +46,10 @@ export async function importBackup(): Promise<void> {
 		);
 	});
 
-	ui.alert(<>
-		<span>Importing...</span>
-		<ActionProgress action={importBackupAction} />
-	</>, {
+	ui.progress({
+		message: 'Importing...',
+		action: importBackupAction,
 		id: alertId,
-		duration: null,
 	});
 
 	// Wait for a frame to allow the toast to update
