@@ -152,7 +152,7 @@ export class AsyncAction<T, A extends unknown[] = []> extends EventTarget {
 	 *
 	 * The {@linkcode Promise} returned from `start()` will always resolve to `undefined`, even if the action is aborted or enters an error state.
 	 *
-	 * @see {@linkcode AsyncAction.finished finished} For a {@linkcode Promise} that can resolve to a useful value, or reject on action failure.
+	 * @see {@linkcode AsyncAction.finished finished} For a {@linkcode Promise} that resolves to the value returned by the action, or rejects if the action fails or is aborted.
 	 */
 	async start(options?: AsyncActionStartOptions, ...args: A): Promise<void> {
 		this.abort();
