@@ -34,7 +34,6 @@ export function useSettableTask(taskId: number): UseSettableLiveDataResult<Task>
 				return task;
 			},
 			async setData(_options, task) {
-
 				await fireCommand(Command.DATA_SAVE, [{
 					type: SaveType.TASK,
 					id: taskId,

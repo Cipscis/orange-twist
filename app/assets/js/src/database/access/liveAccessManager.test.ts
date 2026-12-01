@@ -9,6 +9,7 @@ import { ChangeEntityType, ChangeType } from './types';
 import {
 	addChangeListener,
 	noticeChange,
+	noticeImport,
 	removeChangeListener,
 } from './liveAccessManager';
 
@@ -29,7 +30,7 @@ describe('liveAccessManager', () => {
 		expect(listener).toHaveBeenCalledTimes(1);
 	});
 
-	test('listens for changes for all items', () => {
+	test('listens for changes for any item of a given type', () => {
 		const listener = jest.fn();
 
 		addChangeListener(ChangeType.ADD, { type: ChangeEntityType.TASK }, listener);
@@ -39,5 +40,21 @@ describe('liveAccessManager', () => {
 
 		noticeChange(ChangeType.ADD, { type: ChangeEntityType.TASK, id: 2 });
 		expect(listener).toHaveBeenCalledTimes(2);
+	});
+
+	test('dispatches events to all items on import', () => {
+		const listenerA = jest.fn();
+		const listenerB = jest.fn();
+		const listenerC = jest.fn();
+
+		addChangeListener(ChangeType.ADD, { type: ChangeEntityType.TASK, id: 1 }, listenerA);
+		addChangeListener(ChangeType.ADD, { type: ChangeEntityType.TASK, id: 2 }, listenerB);
+		addChangeListener(ChangeType.DELETE, { type: ChangeEntityType.TASK }, listenerC);
+
+		noticeImport();
+
+		expect(listenerA).toHaveBeenCalledTimes(1);
+		expect(listenerB).toHaveBeenCalledTimes(1);
+		expect(listenerC).toHaveBeenCalledTimes(1);
 	});
 });
