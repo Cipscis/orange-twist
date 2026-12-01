@@ -49,12 +49,14 @@ export function DayTaskDetailListForTaskSync(props: DayTaskDetailListForTaskSync
 			>
 				<DayTaskDetailListSync
 					dayTaskIds={previousDayTaskIds}
+					currentDayTaskId={currentDayTaskId}
 				/>
 			</Accordion>
 		}
 		{currentDayTaskIds.length > 0 &&
 			<DayTaskDetailListSync
 				dayTaskIds={currentDayTaskIds}
+				currentDayTaskId={currentDayTaskId}
 			/>
 		}
 		{futureDayTaskIds.length > 0 &&
@@ -64,6 +66,7 @@ export function DayTaskDetailListForTaskSync(props: DayTaskDetailListForTaskSync
 			>
 				<DayTaskDetailListSync
 					dayTaskIds={futureDayTaskIds}
+					currentDayTaskId={currentDayTaskId}
 				/>
 			</Accordion>
 		}
