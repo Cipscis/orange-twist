@@ -27,26 +27,30 @@ export function ActionProgress<T, A extends unknown[]>(props: ActionProgressProp
 	const state = useAsyncAction(action);
 
 	const progressRef = useRef(state.progress);
-
 	if (state.progress !== null) {
 		progressRef.current = state.progress;
-		return <progress
-			max={1}
-			value={state.progress}
-		/>;
 	}
 
-	if (hold && progressRef.current !== null) {
-		return <progress
-			max={1}
-			value={progressRef.current}
-		/>;
-	}
+	const progress = (() => {
+		if (state.progress !== null) {
+			return state.progress;
+		}
 
-	if (typeof defaultValue !== 'undefined') {
+		if (hold && progressRef.current !== null) {
+			return progressRef.current;
+		}
+
+		if (typeof defaultValue !== 'undefined') {
+			return defaultValue;
+		}
+
+		return null;
+	})();
+
+	if (progress !== null) {
 		return <progress
 			max={1}
-			value={defaultValue}
+			value={progress}
 		/>;
 	}
 
