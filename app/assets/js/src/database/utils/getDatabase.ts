@@ -1,9 +1,14 @@
+import { AsyncAction, chunkProgressReporting } from 'utils/asyncAction';
+
+import * as ui from 'ui';
+
 import {
 	fillDatabase,
 	migrateToLatest,
 	updatePersistedData,
 } from '../migration';
 import { dbName, dbVersion } from '../metadata';
+import { getDatabaseVersion } from './getDatabaseVersion';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 /**
@@ -26,7 +31,42 @@ export async function getDatabase(
 	} = Promise.withResolvers<IDBDatabase>();
 	dbPromise = promise;
 
-	const updatedData = await updatePersistedData();
+	const existingDbVersion = await getDatabaseVersion();
+	const dbNeedsUpdatedData = (
+		// The database did not exist before, or...
+		existingDbVersion === null ||
+		// The version we want to use now is newer than the old one
+		existingDbVersion < dbVersion
+	);
+
+	const progressSegments = [0.5, 0.5];
+	const updateDataAction = new AsyncAction(
+		async ({ reportProgress }) => {
+			const [reportFirstStepProgress] = chunkProgressReporting(
+				reportProgress,
+				progressSegments,
+			);
+
+			const updatedData = dbNeedsUpdatedData
+				? await updatePersistedData(reportFirstStepProgress)
+				: null;
+
+			return updatedData;
+		}
+	);
+
+	const alertId = 'updateDataAlert';
+	if (dbNeedsUpdatedData) {
+		ui.progress({
+			message: 'Updating data...',
+			action: updateDataAction,
+			hold: true,
+			id: alertId,
+		});
+	}
+
+	updateDataAction.start();
+	const updatedData = await updateDataAction.finished;
 
 	const request = indexedDB.open(dbName, dbVersion);
 
@@ -42,7 +82,32 @@ export async function getDatabase(
 		// Once the upgrade is complete, dump the updated data into the new database
 		if (updatedData) {
 			try {
-				await fillDatabase(db, updatedData);
+				const fillDatabaseAction = new AsyncAction(
+					({ reportProgress }) => {
+						const [, reportSecondStepProgress] = chunkProgressReporting(
+							reportProgress,
+							progressSegments,
+						);
+
+						return fillDatabase(db, updatedData, reportSecondStepProgress);
+					}
+				);
+
+				if (dbNeedsUpdatedData) {
+					ui.progress({
+						message: 'Updating data...',
+						action: fillDatabaseAction,
+						defaultValue: progressSegments[0],
+						id: alertId,
+						autoClear: {
+							successMessage: 'Updated data',
+							failureMessage: 'Writing updated data to database failed',
+						},
+					});
+				}
+
+				fillDatabaseAction.start();
+				await fillDatabaseAction.finished;
 			} catch (e) {
 				reject(e);
 			}

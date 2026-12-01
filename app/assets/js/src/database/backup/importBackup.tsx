@@ -7,7 +7,7 @@ import { AsyncAction } from 'utils/asyncAction';
 import { measureAsync } from 'dev/profiling';
 
 import * as ui from 'ui';
-import { ActionProgress, Loader } from 'components/shared';
+import { Loader } from 'components/shared';
 
 import type { TaggedVersionedDatabaseData } from '../types';
 import { noticeImport } from '../access';
@@ -46,30 +46,24 @@ export async function importBackup(): Promise<void> {
 		);
 	});
 
-	ui.alert(<>
-		<span>Importing...</span>
-		<ActionProgress action={importBackupAction} />
-	</>, {
+	ui.progress({
+		message: 'Importing...',
+		action: importBackupAction,
 		id: alertId,
-		duration: null,
+		autoClear: {
+			successMessage: 'Import successful',
+			failureMessage: 'Import failed',
+		},
 	});
 
 	// Wait for a frame to allow the toast to update
 	await nextFrame();
 
+	importBackupAction.start(undefined, data);
 	try {
-		await importBackupAction.start(undefined, data);
+		await importBackupAction.finished;
 		noticeImport();
-		ui.alert('Import successful', {
-			id: alertId,
-			duration: 2000,
-		});
 	} catch (e) {
-		ui.alert('Import failed', {
-			id: alertId,
-			duration: null,
-			dismissible: true,
-		});
 		console.error(e);
 	}
 }

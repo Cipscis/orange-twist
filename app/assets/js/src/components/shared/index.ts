@@ -1,5 +1,5 @@
 export { Accordion, AccordionScrollBehaviour } from './Accordion';
-export { ActionProgress } from './ActionProgress';
+export { ActionProgress, type ActionProgressProps } from './ActionProgress';
 export { Button } from './Button';
 export { ButtonVariant } from './types/ButtonVariant';
 export { DragList } from './DragList';

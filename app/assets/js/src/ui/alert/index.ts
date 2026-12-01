@@ -1,1 +1,1 @@
-export { alert } from './alert';
+export { alert, type ToastOptions } from './alert';
