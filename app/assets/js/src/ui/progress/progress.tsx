@@ -11,6 +11,11 @@ export interface ProgressOptions<
 > extends Omit<ToastOptions, 'duration'>, ActionProgressProps<T, A> {
 	message: string;
 	action: AsyncAction<T, A>;
+
+	autoClear?: {
+		successMessage: string;
+		failureMessage: string;
+	};
 }
 
 /**
@@ -22,8 +27,12 @@ export function progress<
 	const {
 		message,
 		action,
+		autoClear,
+
 		...otherOptions
 	} = options;
+
+	const id = options.id ?? crypto.randomUUID();
 
 	alert(<>
 		<span>{message}</span>
@@ -33,6 +42,20 @@ export function progress<
 		/>
 	</>, {
 		...otherOptions,
+		id,
 		duration: null,
 	});
+
+	if (autoClear) {
+		action.finished
+			.then(() => {
+				alert(autoClear.successMessage, { id });
+			}).catch(() => {
+				alert(autoClear.failureMessage, {
+					id,
+					duration: null,
+					dismissible: true,
+				});
+			});
+	}
 }
