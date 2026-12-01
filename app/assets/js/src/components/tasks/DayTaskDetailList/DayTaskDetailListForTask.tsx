@@ -2,7 +2,7 @@ import { h, type JSX } from 'preact';
 
 import { useCurrentDayTaskForTask, useDayTaskIdsForTask } from 'database';
 
-import { DayTaskDetailListLoader } from './DayTaskDetailListLoader';
+import { DayTaskDetailListForTaskLoader } from './DayTaskDetailListForTaskLoader';
 
 export interface DayTaskDetailListForTask {
 	taskId: number;
@@ -19,7 +19,7 @@ export function DayTaskDetailListForTask(props: DayTaskDetailListForTask): JSX.E
 	const dayTaskIdsDataState = useDayTaskIdsForTask(taskId);
 	const currentDayTaskDataState = useCurrentDayTaskForTask(taskId);
 
-	return <DayTaskDetailListLoader
+	return <DayTaskDetailListForTaskLoader
 		dayTaskIdsDataState={dayTaskIdsDataState}
 		currentDayTaskDataState={currentDayTaskDataState}
 	/>;
