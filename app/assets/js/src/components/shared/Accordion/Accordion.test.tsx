@@ -59,25 +59,4 @@ describe('Accordion', () => {
 		child = queryByText('Child');
 		expect(child).toBeInTheDocument();
 	});
-
-	test('Renders its children within 1.5 seconds', () => {
-		jest.useFakeTimers();
-		const { queryByText } = render(
-			<Accordion
-				summary="Title"
-			>
-				<span>Child</span>
-			</Accordion>
-		);
-
-		let child = queryByText('Child');
-		expect(child).not.toBeInTheDocument();
-
-		// Wait for idle rendering to complete
-		act(() => jest.advanceTimersByTime(1500));
-		jest.useRealTimers();
-
-		child = queryByText('Child');
-		expect(child).toBeInTheDocument();
-	});
 });

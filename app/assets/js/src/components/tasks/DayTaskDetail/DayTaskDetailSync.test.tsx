@@ -35,6 +35,7 @@ describe('DayTaskDetailSync', () => {
 				sortIndex: null,
 			}}
 			setDayTask={async () => {}}
+			open
 		/>);
 
 		// Wait for idle rendering to complete
@@ -105,6 +106,7 @@ describe('DayTaskDetailSync', () => {
 				sortIndex: null,
 			}}
 			setDayTask={spy}
+			open
 		/>);
 
 		// Wait for idle rendering to complete
