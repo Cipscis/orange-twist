@@ -570,4 +570,87 @@ describe('AsyncAction', () => {
 			});
 		});
 	});
+
+	describe('provides a "finished" promise', () => {
+		test('that resolves to the result of a successful action', async () => {
+			const action = new AsyncAction(() => Promise.resolve(true));
+
+			action.start();
+
+			await expect(action.finished).resolves.toBe(true);
+		});
+
+		test('that rejects if the action is aborted', async () => {
+			const action = new AsyncAction(() => Promise.resolve(true));
+
+			action.start();
+			const promise = action.finished;
+			action.abort();
+
+			await expect(promise).rejects.toEqual(
+				new Error('Action was aborted')
+			);
+		});
+
+		test('that rejects if the action encounters an error', async () => {
+			const action = new AsyncAction(() => Promise.reject(new Error('Test error')));
+
+			action.start();
+
+			await expect(action.finished).rejects.toEqual(
+				new Error('Test error')
+			);
+		});
+
+		test('that is the same Promise every time for the same start call', async () => {
+			const action = new AsyncAction(() => Promise.resolve(true));
+
+			const promiseA = action.finished;
+
+			action.start();
+
+			const promiseB = action.finished;
+
+			expect(promiseA).toBe(promiseB);
+
+			// Return Promise so test doesn't break
+			return action.finished;
+		});
+
+		test('that can be retrieved before calling start', async () => {
+			const action = new AsyncAction(() => Promise.resolve(true));
+
+			const finished = action.finished;
+			action.start();
+
+			await expect(finished).resolves.toBe(true);
+		});
+
+		test('that can be retrieved while the action is in progress', async () => {
+			const action = new AsyncAction(() => Promise.resolve(true));
+
+			action.start();
+			const finished = action.finished;
+
+			await expect(finished).resolves.toBe(true);
+		});
+
+		test('that can be reused for later action runs', async () => {
+			let count = 0;
+			const action = new AsyncAction(() => {
+				count += 1;
+				return Promise.resolve(count);
+			});
+
+			const finishedA = action.finished;
+			action.start();
+
+			await expect(finishedA).resolves.toBe(1);
+
+			const finishedB = action.finished;
+			action.start();
+
+			await expect(finishedB).resolves.toBe(2);
+		});
+	});
 });
