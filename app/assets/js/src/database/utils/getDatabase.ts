@@ -89,7 +89,6 @@ export async function getDatabase(
 							progressSegments,
 						);
 
-						reportSecondStepProgress(0);
 						return fillDatabase(db, updatedData, reportSecondStepProgress);
 					}
 				);

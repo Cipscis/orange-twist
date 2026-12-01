@@ -3,8 +3,7 @@ import { h, Fragment } from 'preact';
 import type { AsyncAction } from 'utils/asyncAction';
 
 import { alert, type ToastOptions } from '../alert';
-import { ActionProgress } from 'components/shared';
-import type { ActionProgressProps } from 'components/shared/ActionProgress';
+import { ActionProgress, type ActionProgressProps } from 'components/shared';
 
 export interface ProgressOptions<
 	T, A extends unknown[]
