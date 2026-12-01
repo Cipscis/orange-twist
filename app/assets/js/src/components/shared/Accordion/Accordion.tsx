@@ -10,10 +10,7 @@ import {
 	useState,
 } from 'preact/hooks';
 
-import {
-	requestAsyncCallback,
-	type DefaultsFor,
-} from 'utils';
+import type { DefaultsFor } from 'utils/DefaultsFor';
 
 import { AccordionScrollBehaviour } from './AccordionScrollBehaviour';
 import { useAccordionScrollBehaviour } from './useAccordionScrollBehaviour';
@@ -65,7 +62,7 @@ const accordionDefaultProps = {
 /**
  * An expandable disclosure component.
  *
- * For `Accordion`s that are initially rendered closed, their children will be rendered asynchronously for performance reasons. If the `Accordion` is opened before this happens, the children will be rendered synchronously at that point.
+ * For `Accordion`s that are initially rendered closed, their children will not be rendered. When the `Accordion` is opened, the children will be rendered synchronously at that point.
  */
 export function Accordion(props: AccordionProps): JSX.Element {
 	const {
@@ -83,10 +80,17 @@ export function Accordion(props: AccordionProps): JSX.Element {
 		...props,
 	};
 
-	const [isOpen, setIsOpen] = useState(open);
+	const [isOpen, setIsOpenInternal] = useState(open);
 
 	// Children are not initially rendered for closed `Accordion` components, but will remain rendered once they have been opened.
 	const [renderChildren, setRenderChildren] = useState(isOpen);
+
+	const setIsOpen = useCallback((open: boolean) => {
+		setIsOpenInternal(open);
+		if (open) {
+			setRenderChildren(true);
+		}
+	}, []);
 
 	const {
 		detailsRef,
@@ -100,27 +104,7 @@ export function Accordion(props: AccordionProps): JSX.Element {
 	// Update open state if prop changes
 	useEffect(() => {
 		setIsOpen(open);
-	}, [open]);
-
-	// If we're not rendering children initially, queue up a render over the next few seconds
-	useEffect(() => {
-		if (renderChildren) {
-			return;
-		}
-
-		const controller = new AbortController();
-		const { signal } = controller;
-
-		// Render children within 1.5 seconds
-		requestAsyncCallback(() => {
-			setRenderChildren(true);
-		}, {
-			deadline: 1500,
-			signal,
-		});
-
-		return () => controller.abort();
-	}, [renderChildren]);
+	}, [setIsOpen, open]);
 
 	/**
 	 * When the `<details>` element is toggled, keep internal `isOpen` state in sync and call `onToggle` callback if available.
@@ -132,7 +116,7 @@ export function Accordion(props: AccordionProps): JSX.Element {
 		if (onToggle) {
 			onToggle.call(detailsEl, e);
 		}
-	}, [onToggle]);
+	}, [setIsOpen, onToggle]);
 
 	return <details
 		class={className}
