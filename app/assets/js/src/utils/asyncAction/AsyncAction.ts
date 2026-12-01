@@ -131,13 +131,17 @@ export class AsyncAction<T, A extends unknown[] = []> extends EventTarget {
 			},
 			{ signal },
 		);
-		this.addEventListener('loadend', () => {
-			if (this.#finishedAbortController) {
-				this.#finished = null;
-				this.#finishedAbortController.abort();
-				this.#finishedAbortController = null;
-			}
-		});
+		this.addEventListener(
+			'loadend',
+			() => {
+				if (this.#finishedAbortController) {
+					this.#finished = null;
+					this.#finishedAbortController.abort();
+					this.#finishedAbortController = null;
+				}
+			},
+			{ signal }
+		);
 
 		this.#finished = promise;
 		return this.#finished;
