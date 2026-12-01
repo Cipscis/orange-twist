@@ -21,8 +21,7 @@ export async function updatePersistedData(
 			: await getTaggedDbDump(dbName, existingDbVersion);
 
 		const updatedData = await updateData(oldDataDump, reportProgress);
-
-		return updatedData!;
+		return updatedData;
 	})();
 
 	return updatedData;
