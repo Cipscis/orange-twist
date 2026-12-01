@@ -1,5 +1,3 @@
-import { h, Fragment } from 'preact';
-
 import { AsyncAction, chunkProgressReporting } from 'utils/asyncAction';
 
 import * as ui from 'ui';
@@ -11,7 +9,6 @@ import {
 } from '../migration';
 import { dbName, dbVersion } from '../metadata';
 import { getDatabaseVersion } from './getDatabaseVersion';
-import { ActionProgress } from 'components/shared';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 /**
@@ -60,12 +57,11 @@ export async function getDatabase(
 
 	const alertId = 'updateDataAlert';
 	if (dbNeedsUpdatedData) {
-		ui.alert(<>
-			<span>Updating data...</span>
-			<ActionProgress action={updateDataAction} hold />
-		</>, {
+		ui.progress({
+			message: 'Updating data...',
+			action: updateDataAction,
+			hold: true,
 			id: alertId,
-			duration: null,
 		});
 	}
 
@@ -99,15 +95,11 @@ export async function getDatabase(
 				);
 
 				if (dbNeedsUpdatedData) {
-					ui.alert(<>
-						<span>Updating data...</span>
-						<ActionProgress
-							action={fillDatabaseAction}
-							defaultValue={progressSegments[0]}
-						/>
-					</>, {
+					ui.progress({
+						message: 'Updating data...',
+						action: fillDatabaseAction,
+						defaultValue: progressSegments[0],
 						id: alertId,
-						duration: null,
 					});
 				}
 
@@ -115,9 +107,7 @@ export async function getDatabase(
 				await fillDatabaseAction.finished;
 
 				if (dbNeedsUpdatedData) {
-					ui.alert(<>
-						<span>Updated data</span>
-					</>, { id: alertId });
+					ui.alert('Updated data', { id: alertId });
 				}
 			} catch (e) {
 				reject(e);
