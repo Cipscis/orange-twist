@@ -62,7 +62,7 @@ export async function getDatabase(
 	if (dbNeedsUpdatedData) {
 		ui.alert(<>
 			<span>Updating data...</span>
-			<ActionProgress action={updateDataAction} />
+			<ActionProgress action={updateDataAction} hold />
 		</>, {
 			id: alertId,
 			duration: null,
