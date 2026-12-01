@@ -16,10 +16,8 @@ export function ActionProgress<T, A extends unknown[]>(props: ActionProgressProp
 
 	const state = useAsyncAction(action);
 
-	return state.progress === null
-		? null
-		: <progress
-			max={1}
-			value={state.progress}
-		/>;
+	return <progress
+		max={1}
+		value={state.progress ?? 0}
+	/>;
 }

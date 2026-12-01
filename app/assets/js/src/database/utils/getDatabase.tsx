@@ -91,6 +91,7 @@ export async function getDatabase(
 							[0.5, 0.5]
 						);
 
+						reportSecondHalfProgress(0);
 						return fillDatabase(db, updatedData, reportSecondHalfProgress);
 					}
 				);
