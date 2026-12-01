@@ -60,13 +60,6 @@ $_animation-speed: animation.$speed-fast;
 			border-top-left-radius: radius.$sm;
 			border-bottom-left-radius: radius.$sm;
 		}
-
-		& {
-			transition: visibility ($_animation-speed * 2) animation.$easing-default;
-		}
-		.tool-drawer:not(.tool-drawer--open) & {
-			visibility: hidden;
-		}
 	}
 }
 
@@ -80,9 +73,10 @@ $_animation-speed: animation.$speed-fast;
 		place-items: center;
 
 		// Match button height
-		height: 2rem;
-		// Don't completely fill gutter
-		width: calc(var(--layout-gutter) * 0.8);
+		--tool-drawer-toggle-size: 2rem;
+		height: var(--tool-drawer-toggle-size);
+		// This can make the toggle overflow its grid column on narrow viewports, but that is intentional
+		width: var(--tool-drawer-toggle-size);
 
 		border: 1px solid var(--accent);
 
