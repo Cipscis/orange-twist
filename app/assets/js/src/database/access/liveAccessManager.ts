@@ -19,6 +19,11 @@ export const eventTargetLookup = {
 	[ChangeEntityType.IMAGE]: new Map<number | null, EventTarget>(),
 };
 
+/**
+ * All listeners are also added to this target, so if an import happens everything can be refreshed.
+ */
+const importEventTarget = new EventTarget();
+
 export interface NoticeChangeOptions {
 	/**
 	 * Whether or not to sync changes across other tabs via {@linkcode BroadcastChannel}.
@@ -71,13 +76,13 @@ export function noticeImport(options?: NoticeChangeOptions): void {
 		...options,
 	};
 
-	for (const type of Object.values(ChangeEntityType)) {
-		for (const changeType of [ChangeType.DELETE, ChangeType.ADD]) {
-			const allChangeTarget = eventTargetLookup[type].get(null);
-			if (allChangeTarget) {
-				allChangeTarget.dispatchEvent(new Event(changeType));
-			}
-		}
+	// Delete everything, then change everything, then add everything
+	for (const changeType of [
+		ChangeType.DELETE,
+		ChangeType.CHANGE,
+		ChangeType.ADD,
+	]) {
+		importEventTarget.dispatchEvent(new Event(changeType));
 	}
 
 	if (sync) {
@@ -101,6 +106,7 @@ export function addChangeListener<T extends ChangeEntityType>(
 	);
 
 	changeTarget.addEventListener(eventType, callback, options);
+	importEventTarget.addEventListener(eventType, callback, options);
 }
 
 /**
@@ -118,4 +124,5 @@ export function removeChangeListener<T extends ChangeEntityType>(
 	}
 
 	changeTarget.removeEventListener(eventType, callback);
+	importEventTarget.removeEventListener(eventType, callback);
 }
