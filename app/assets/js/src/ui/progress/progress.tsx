@@ -4,15 +4,21 @@ import type { AsyncAction } from 'utils/asyncAction';
 
 import { alert, type ToastOptions } from '../alert';
 import { ActionProgress } from 'components/shared';
+import type { ActionProgressProps } from 'components/shared/ActionProgress';
 
 export interface ProgressOptions<
-	T, C extends unknown[]
-> extends Omit<ToastOptions, 'duration'> {
+	T, A extends unknown[]
+> extends Omit<ToastOptions, 'duration'>, ActionProgressProps<T, A> {
 	message: string;
-	action: AsyncAction<T, C>;
+	action: AsyncAction<T, A>;
 }
 
-export function progress<T, C extends unknown[]>(options: ProgressOptions<T, C>): void {
+/**
+ * Display a live progress indicator for an {@linkcode AsyncAction} in the UI.
+ */
+export function progress<
+	T, A extends unknown[]
+>(options: ProgressOptions<T, A>): void {
 	const {
 		message,
 		action,
@@ -21,7 +27,10 @@ export function progress<T, C extends unknown[]>(options: ProgressOptions<T, C>)
 
 	alert(<>
 		<span>{message}</span>
-		<ActionProgress action={action} />
+		<ActionProgress
+			action={action}
+			{...otherOptions}
+		/>
 	</>, {
 		...otherOptions,
 		duration: null,
