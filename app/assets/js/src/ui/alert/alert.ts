@@ -9,7 +9,7 @@ import {
 	toasts,
 } from './toast-controller';
 
-type ToastOptions = ExpandType<Partial<Omit<ToastProps, 'message'>>>;
+export type ToastOptions = ExpandType<Partial<Omit<ToastProps, 'message'>>>;
 
 const defaults = {
 	duration: 2000,
