@@ -26,7 +26,9 @@ export function DayLoader(
 	} = props;
 
 	if (dayDataState.getterState.type === AsyncActionStateType.INITIAL) {
-		return <Loader />;
+		return <div class="day">
+			<h3 class="day__heading">&nbsp;</h3>
+		</div>;
 	}
 
 	if (dayDataState.getterState.type === AsyncActionStateType.ERROR) {
