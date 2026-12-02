@@ -60,14 +60,12 @@ export function DaysListSync(props: DaysListSyncProps): JSX.Element {
 		onToggle={onToggle}
 		scrollBehaviour={scrollBehaviour}
 	>
-		{open &&
-			dayIds.map(((dayId) => (
-				<Day
-					key={dayId}
-					day={dayId}
-					open={selectedDayId === dayId}
-				/>
-			)))
-		}
+		{dayIds.map(((dayId) => (
+			<Day
+				key={dayId}
+				day={dayId}
+				open={selectedDayId === dayId}
+			/>
+		)))}
 	</Accordion>;
 }
