@@ -4,7 +4,6 @@ import { AsyncActionStateType, type AsyncActionState } from 'utils/asyncAction';
 import type { Day } from 'database';
 
 import {
-	Loader,
 	Notice,
 	NoticeVariant,
 } from 'components/shared';
@@ -26,7 +25,7 @@ export function DayNameLoader(
 	} = props;
 
 	if (dayDataState.type === AsyncActionStateType.INITIAL) {
-		return <Loader />;
+		return <span style="visibility: hidden;">0000-00-00</span>;
 	}
 
 	if (dayDataState.type === AsyncActionStateType.ERROR) {

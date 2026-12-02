@@ -55,10 +55,16 @@ export function DayTaskDetailListForTaskSync(props: DayTaskDetailListForTaskSync
 			</Accordion>
 		}
 		{currentDayTaskIds.length > 0 &&
-			<DayTaskDetailListSync
-				dayTaskIds={currentDayTaskIds}
-				currentDayTaskId={currentDayTaskId}
-			/>
+			<Accordion
+				summary={<h2 class="orange-twist__title">Days</h2>}
+				class="orange-twist__section"
+				open
+			>
+				<DayTaskDetailListSync
+					dayTaskIds={currentDayTaskIds}
+					currentDayTaskId={currentDayTaskId}
+				/>
+			</Accordion>
 		}
 		{futureDayTaskIds.length > 0 &&
 			<Accordion
