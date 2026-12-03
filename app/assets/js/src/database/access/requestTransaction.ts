@@ -14,9 +14,6 @@ export async function requestTransaction(
 	objectStores: Iterable<ObjectStoreName>,
 	mode: IDBTransactionMode,
 ): Promise<IDBTransaction> {
-	// Allow time for more requests to accumulate
-	await Promise.resolve();
-
 	// Register interest for requested object stores
 	for (const store of objectStores) {
 		requestedObjectStores.add(store);
@@ -36,6 +33,7 @@ export async function requestTransaction(
 	const { promise, resolve } = Promise.withResolvers<IDBTransaction>();
 	transactionPromise = promise;
 
+	// Allow time for more requests to accumulate while getting the database
 	const db = await getDatabase();
 	const transaction = db.transaction(
 		Array.from(requestedObjectStores),
