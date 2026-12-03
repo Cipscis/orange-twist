@@ -5,17 +5,17 @@ import {
 	type EnumTypeOf,
 } from 'utils';
 
-import type { Day, Task } from '../types';
-import { sortDaysChronologically } from '../utils';
+import type { Day, Task } from '../../types';
+import { sortDaysChronologically } from '../../utils';
 import {
 	getAllCanonicalDayTasksInternal,
 	getAllTaskIdsInternal,
 	getDaysInternal,
 	getTasksInternal,
-} from '../internal';
-import { ObjectStoreName } from '../metadata';
+} from '../../internal';
+import { ObjectStoreName } from '../../metadata';
 
-import { requestTransaction } from './requestTransaction';
+import { requestTransaction } from '../requestTransaction';
 
 export interface LoadTaskIdsForStatusesOptions {
 	/**

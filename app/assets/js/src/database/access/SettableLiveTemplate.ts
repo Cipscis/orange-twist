@@ -8,7 +8,7 @@ import type { Template } from '../types';
 import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 import { SaveType } from './SaveAction';
-import { loadTemplate } from './loadTemplate';
+import { loadTemplate } from './load';
 
 /**
  * Provides live access to a settable template.

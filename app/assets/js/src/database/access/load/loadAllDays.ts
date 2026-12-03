@@ -1,11 +1,11 @@
 import * as ui from 'ui';
 
-import type { Day } from '../types';
+import type { Day } from '../../types';
 
-import { ObjectStoreName } from '../metadata';
-import { getAllDaysInternal } from '../internal';
+import { ObjectStoreName } from '../../metadata';
+import { getAllDaysInternal } from '../../internal';
 
-import { requestTransaction } from './requestTransaction';
+import { requestTransaction } from '../requestTransaction';
 
 /**
  * Loads data from all days, sorted chronologically.

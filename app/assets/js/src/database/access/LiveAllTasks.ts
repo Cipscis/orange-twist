@@ -1,7 +1,7 @@
 import { LiveData } from 'utils/asyncAction';
 
 import type { Task } from '../types';
-import { loadAllTasks } from './loadAllTasks';
+import { loadAllTasks } from './load';
 import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 

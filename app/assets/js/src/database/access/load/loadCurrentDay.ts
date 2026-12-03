@@ -1,9 +1,9 @@
 import { getCurrentDate } from 'utils';
 
-import type { Day } from '../types';
+import type { Day } from '../../types';
 
-import { save } from './save';
-import { SaveType } from './SaveAction';
+import { save } from '../save';
+import { SaveType } from '../SaveAction';
 
 import { loadDayByDate } from './loadDayByDate';
 

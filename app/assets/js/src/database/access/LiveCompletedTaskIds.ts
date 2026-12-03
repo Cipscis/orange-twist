@@ -1,7 +1,10 @@
 import { LiveData } from 'utils/asyncAction';
 
-import { loadAllStatuses } from './loadAllStatuses';
-import { loadTaskIdsForStatuses, TaskSortingMethod } from './loadTaskIdsForStatuses';
+import {
+	loadAllStatuses,
+	loadTaskIdsForStatuses,
+	TaskSortingMethod,
+} from './load';
 import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 

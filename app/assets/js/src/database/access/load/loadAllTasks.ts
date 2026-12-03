@@ -1,9 +1,9 @@
-import type { Task } from '../types';
+import type { Task } from '../../types';
 
-import { ObjectStoreName } from '../metadata';
-import { getAllTasksInternal } from '../internal';
+import { ObjectStoreName } from '../../metadata';
+import { getAllTasksInternal } from '../../internal';
 
-import { requestTransaction } from './requestTransaction';
+import { requestTransaction } from '../requestTransaction';
 
 /**
  * Loads data from all tasks, sorted according to their `sortIndex` property.

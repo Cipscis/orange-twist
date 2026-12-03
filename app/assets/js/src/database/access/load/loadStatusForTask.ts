@@ -1,7 +1,7 @@
-import { ObjectStoreName } from '../metadata';
-import { getDayTasksForTaskInternal, getTaskInternal } from '../internal';
+import { ObjectStoreName } from '../../metadata';
+import { getDayTasksForTaskInternal, getTaskInternal } from '../../internal';
 
-import { requestTransaction } from './requestTransaction';
+import { requestTransaction } from '../requestTransaction';
 
 /**
  * Loads the ID of a task's status.

@@ -12,7 +12,7 @@ import { Command } from 'types/Command';
 
 import type { Day } from '../../types';
 
-import { loadDay } from '../loadDay';
+import { loadDay } from '../load';
 import { ChangeEntityType, ChangeType } from '../types';
 import { addChangeListener } from '../liveAccessManager';
 import { SaveType } from '../SaveAction';

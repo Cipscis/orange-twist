@@ -1,7 +1,7 @@
-import type { Image } from '../types';
-import { ObjectStoreName } from '../metadata';
-import { getImageByHashInternal } from '../internal';
-import { requestTransaction } from './requestTransaction';
+import type { Image } from '../../types';
+import { ObjectStoreName } from '../../metadata';
+import { getImageByHashInternal } from '../../internal';
+import { requestTransaction } from '../requestTransaction';
 
 /**
  * Loads data from a single image by its hash.

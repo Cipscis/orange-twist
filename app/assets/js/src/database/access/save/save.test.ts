@@ -10,10 +10,10 @@ import type {
 	Day,
 	DayTask,
 	Task,
-} from '../types';
-import { insertTestData } from '../test-utils';
-import { getDatabase } from '../utils';
-import { ObjectStoreName } from '../metadata';
+} from '../../types';
+import { insertTestData } from '../../test-utils';
+import { getDatabase } from '../../utils';
+import { ObjectStoreName } from '../../metadata';
 import {
 	getDayByDateInternal,
 	getDayInternal,
@@ -21,9 +21,9 @@ import {
 	getDayTaskInternal,
 	getDayTasksForTaskInternal,
 	getTaskInternal,
-} from '../internal';
+} from '../../internal';
 
-import { type SaveAction, SaveType } from './SaveAction';
+import { type SaveAction, SaveType } from '../SaveAction';
 
 import { save } from './save';
 

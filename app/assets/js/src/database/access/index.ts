@@ -14,28 +14,32 @@ export { SettableLiveTemplate } from './SettableLiveTemplate';
 export { SettableAllTemplateIds } from './SettableAllTemplateIds';
 export { LiveAliasedTemplate } from './LiveAliasedTemplate';
 
-export { loadDay } from './loadDay';
-export { loadDayByDate } from './loadDayByDate';
-export { loadCurrentDay } from './loadCurrentDay';
-export { loadAllDays } from './loadAllDays';
+export {
+	loadDay,
+	loadDayByDate,
+	loadCurrentDay,
+	loadAllDays,
 
-export { loadTask } from './loadTask';
-export { loadAllTasks } from './loadAllTasks';
+	loadTask,
+	loadAllTasks,
+	loadTaskIdsForStatuses,
+	TaskSortingMethod,
 
-export { loadDayTask } from './loadDayTask';
-export { loadDayTaskForDayAndTask } from './loadDayTaskForDayAndTask';
-export { loadDayTaskIdsForDay } from './loadDayTaskIdsForDay';
-export { loadDayTaskIdsForTask } from './loadDayTaskIdsForTask';
+	loadDayTask,
+	loadDayTaskForDayAndTask,
+	loadDayTaskIdsForDay,
+	loadDayTaskIdsForTask,
 
-export { loadStatus } from './loadStatus';
-export { loadStatusForTask } from './loadStatusForTask';
-export { loadAllStatuses } from './loadAllStatuses';
+	loadStatus,
+	loadStatusForTask,
+	loadAllStatuses,
 
-export { loadTemplate } from './loadTemplate';
-export { loadTemplateByAlias } from './loadTemplateByAlias';
-export { loadAllTemplates } from './loadAllTemplates';
+	loadTemplate,
+	loadTemplateByAlias,
+	loadAllTemplates,
 
-export { loadImageByHash } from './loadImageByHash';
+	loadImageByHash,
+} from './load';
 
 export {
 	useDay,

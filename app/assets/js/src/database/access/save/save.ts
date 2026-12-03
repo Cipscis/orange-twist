@@ -2,7 +2,7 @@ import { assertAllUnionMembersHandled } from 'utils/assertAllUnionMembersHandled
 import { getCurrentDate } from 'utils/getCurrentDate';
 import { createImageHash } from 'utils/createImageHash';
 
-import { ObjectStoreName } from '../metadata';
+import { ObjectStoreName } from '../../metadata';
 import {
 	addDayInternal,
 	addDayTaskInternal,
@@ -19,12 +19,12 @@ import {
 	updateDayTaskInternal,
 	updateTaskInternal,
 	updateTemplateInternal,
-} from '../internal';
+} from '../../internal';
 
-import { SaveType, type SaveAction } from './SaveAction';
-import { requestTransaction } from './requestTransaction';
-import { ChangeEntityType, ChangeType } from './types';
-import { noticeChange } from './liveAccessManager';
+import { SaveType, type SaveAction } from '../SaveAction';
+import { requestTransaction } from '../requestTransaction';
+import { ChangeEntityType, ChangeType } from '../types';
+import { noticeChange } from '../liveAccessManager';
 
 /**
  * Process any number of {@linkcode SaveAction}s.

@@ -7,7 +7,7 @@ import {
 } from 'utils/asyncAction';
 
 import type { Status } from '../../types';
-import { loadStatus } from '../loadStatus';
+import { loadStatus } from '../load';
 
 /**
  * Attempts to load a specified status immediately. Provides an {@linkcode AsyncActionState} representing the state of that loading operation.
