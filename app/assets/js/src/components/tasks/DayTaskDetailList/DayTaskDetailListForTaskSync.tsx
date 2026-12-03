@@ -5,7 +5,7 @@ import {
 } from 'preact';
 import { useMemo } from 'preact/hooks';
 
-import { Accordion } from 'components/shared';
+import { Accordion, AccordionScrollBehaviour } from 'components/shared';
 
 import { DayTaskDetailListSync } from './DayTaskDetailListSync';
 
@@ -46,6 +46,7 @@ export function DayTaskDetailListForTaskSync(props: DayTaskDetailListForTaskSync
 			<Accordion
 				summary={<h2 class="orange-twist__title">Previous days</h2>}
 				class="orange-twist__section orange-twist__section--sticky-summary"
+				scrollBehaviour={AccordionScrollBehaviour.ANCHOR_BOTTOM}
 			>
 				<DayTaskDetailListSync
 					dayTaskIds={previousDayTaskIds}
@@ -54,10 +55,16 @@ export function DayTaskDetailListForTaskSync(props: DayTaskDetailListForTaskSync
 			</Accordion>
 		}
 		{currentDayTaskIds.length > 0 &&
-			<DayTaskDetailListSync
-				dayTaskIds={currentDayTaskIds}
-				currentDayTaskId={currentDayTaskId}
-			/>
+			<Accordion
+				summary={<h2 class="orange-twist__title">Days</h2>}
+				class="orange-twist__section"
+				open
+			>
+				<DayTaskDetailListSync
+					dayTaskIds={currentDayTaskIds}
+					currentDayTaskId={currentDayTaskId}
+				/>
+			</Accordion>
 		}
 		{futureDayTaskIds.length > 0 &&
 			<Accordion

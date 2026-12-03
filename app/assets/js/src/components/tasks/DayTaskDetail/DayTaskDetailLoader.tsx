@@ -25,7 +25,9 @@ export function DayTaskDetailLoader(props: DayTaskDetailLoaderProps): JSX.Elemen
 	} = props;
 
 	if (dayTaskDataState.getterState.type === AsyncActionStateType.INITIAL) {
-		return <Loader />;
+		return <div class="day">
+			<h3 class="day__heading">&nbsp;</h3>
+		</div>;
 	}
 
 	if (dayTaskDataState.getterState.type === AsyncActionStateType.ERROR) {

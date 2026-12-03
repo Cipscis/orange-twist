@@ -5,7 +5,7 @@
 /// whether its parent `<details>` element is open or closed.
 @mixin disclosure-title {
 	summary > & {
-		display: inline-block;
+		display: block;
 
 		&::after {
 			content: "";
