@@ -4,7 +4,7 @@ import { OrangeTwist } from 'components/OrangeTwist';
 import { Accordion } from 'components/shared';
 import { AllDays } from 'components/days/AllDays';
 import {
-	UnfinishedTaskList,
+	UnfinishedTaskListAccordion,
 	CompletedTaskList,
 } from 'components/tasks/TaskList';
 
@@ -16,14 +16,7 @@ if (main === null) {
 render(<OrangeTwist scrollToActiveDay>
 	<AllDays />
 
-	<Accordion
-		class="orange-twist__section"
-		summary={
-			<h2 class="orange-twist__title">Tasks</h2>
-		}
-	>
-		<UnfinishedTaskList />
-	</Accordion>
+	<UnfinishedTaskListAccordion />
 
 	<Accordion
 		class="orange-twist__section"
