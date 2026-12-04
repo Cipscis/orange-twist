@@ -9,7 +9,7 @@ import type { useSettableTask } from 'database';
 
 import {
 	InlineNote,
-	Loader,
+	InlineNoteLoader,
 	Notice,
 	NoticeVariant,
 } from 'components/shared';
@@ -38,7 +38,7 @@ export const SettableTaskNameLoader = (props: SettableTaskNameLoaderProps): JSX.
 	return <>
 		{
 			getterState.type === AsyncActionStateType.INITIAL &&
-			<Loader />
+			<InlineNoteLoader />
 		}
 
 		{
