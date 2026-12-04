@@ -1,7 +1,6 @@
 import { h, type JSX } from 'preact';
 import {
 	useEffect,
-	useMemo,
 	useRef,
 	useState,
 } from 'preact/hooks';
@@ -20,21 +19,6 @@ export function UnfinishedTaskListAccordion(): JSX.Element {
 
 	const [intersected, setIntersected] = useState(false);
 
-	const observer = useMemo(() => {
-		return new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						setIntersected(true);
-					}
-				}
-			},
-			{
-				rootMargin: '100px 0px',
-			},
-		);
-	}, []);
-
 	// Use an IntersectionObserver to automatically expand the accordion once it comes into view, but not within the very first moments of loading when it may still be in view
 	useEffect(() => {
 		if (intersected) {
@@ -48,6 +32,19 @@ export function UnfinishedTaskListAccordion(): JSX.Element {
 
 		const controller = new AbortController();
 		const { signal } = controller;
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						setIntersected(true);
+					}
+				}
+			},
+			{
+				rootMargin: '100px 0px',
+			},
+		);
 
 		function observeAccordion(accordion: HTMLElement) {
 			requestAsyncCallback((deadline) => {
@@ -69,7 +66,7 @@ export function UnfinishedTaskListAccordion(): JSX.Element {
 		observeAccordion(accordion);
 
 		return () => controller.abort();
-	}, [observer, intersected]);
+	}, [intersected]);
 
 	return <div ref={accordionRef}>
 		<Accordion
