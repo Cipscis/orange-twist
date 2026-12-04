@@ -5,7 +5,6 @@ import { AsyncActionStateType } from 'utils/asyncAction';
 import type { useSettableTask } from 'database';
 
 import {
-	IconButton,
 	IconButtonLoader,
 	InlineNoteLoader,
 	Notice,

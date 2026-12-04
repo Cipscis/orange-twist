@@ -9,7 +9,6 @@ import {
 import { useCompletedTaskIds } from 'database';
 
 import { Accordion } from 'components/shared';
-
 import type { TaskList } from './TaskList';
 import { TaskListLoader } from './TaskListLoader';
 
