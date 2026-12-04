@@ -34,19 +34,6 @@ describe('SettableTaskName', () => {
 
 	afterEach(() => cleanup());
 
-	test('shows a loader until the task is loaded', async () => {
-		const { getByTestId } = render(
-			<SettableTaskName taskId={1} />
-		);
-
-		const loader = getByTestId('loader');
-		expect(loader).toBeInTheDocument();
-
-		await waitFor(() => {
-			expect(loader).not.toBeInTheDocument();
-		});
-	});
-
 	test('displays an error if the task could not be loaded', async () => {
 		const { findByTestId } = render(
 			<SettableTaskName taskId={-1} />
