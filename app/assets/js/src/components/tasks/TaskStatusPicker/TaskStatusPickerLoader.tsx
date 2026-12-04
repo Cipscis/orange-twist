@@ -8,7 +8,7 @@ import type {
 } from 'database';
 
 import {
-	Loader,
+	IconButtonLoader,
 	Notice,
 	NoticeVariant,
 } from 'components/shared';
@@ -34,7 +34,7 @@ export function TaskStatusPickerLoader(props: TaskStatusPickerLoaderProps): JSX.
 		taskDataState.type === AsyncActionStateType.INITIAL ||
 		taskStatusDataState.getterState.type === AsyncActionStateType.INITIAL
 	) {
-		return <Loader />;
+		return <IconButtonLoader />;
 	}
 
 	if (taskDataState.type === AsyncActionStateType.ERROR) {

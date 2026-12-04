@@ -26,7 +26,7 @@ const defaultOptions: DefaultsFor<Omit<RequestAsyncCallbackOptions, 'signal'>> =
  *
  * @returns a `Promise` that resolves when the callback has been called, or rejects if it is aborted.
  */
-export function requestAsyncCallback(callback: () => void, options?: RequestAsyncCallbackOptions): void {
+export function requestAsyncCallback(callback: (idleDeadline: IdleDeadline) => void, options?: RequestAsyncCallbackOptions): void {
 	const {
 		deadline,
 		signal,
@@ -43,9 +43,7 @@ export function requestAsyncCallback(callback: () => void, options?: RequestAsyn
 	// As of 2025-02-07, Safari doesn't support requestIdleCallback
 	// see [https://webkit.org/b/285049](Re-enable requestIdleCallback on Apple ports]
 	if (window.requestIdleCallback) {
-		const callbackId = window.requestIdleCallback(() => {
-			callback();
-		}, { timeout: deadline });
+		const callbackId = window.requestIdleCallback(callback, { timeout: deadline });
 		if (signal) {
 			signal.addEventListener('abort', () => {
 				window.cancelIdleCallback(callbackId);
@@ -58,7 +56,11 @@ export function requestAsyncCallback(callback: () => void, options?: RequestAsyn
 	// This allows multiple requested callbacks with the same deadline to be spread over that period
 	const delay = Math.random() * deadline;
 	const timeout = setTimeout(() => {
-		callback();
+		callback({
+			didTimeout: false,
+			// 50 is the maximum ever reported
+			timeRemaining() { return 50; },
+		});
 	}, delay);
 	if (signal) {
 		signal.addEventListener('abort', () => {

@@ -4,7 +4,6 @@ import { AsyncActionStateType } from 'utils/asyncAction';
 import type { useSettableDay } from 'database';
 
 import {
-	Loader,
 	Notice,
 	NoticeVariant,
 } from 'components/shared';
@@ -32,10 +31,14 @@ export function DayLoader(
 	}
 
 	if (dayDataState.getterState.type === AsyncActionStateType.ERROR) {
-		return <Notice
-			variant={NoticeVariant.ERROR}
-			message={dayDataState.getterState.error.message}
-		/>;
+		return <div class="day">
+			<h3 class="day__heading">
+				<Notice
+					variant={NoticeVariant.ERROR}
+					message={dayDataState.getterState.error.message}
+				/>
+			</h3>
+		</div>;
 	}
 
 	return <DaySync

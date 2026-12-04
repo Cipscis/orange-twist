@@ -62,7 +62,7 @@ const accordionDefaultProps = {
 /**
  * An expandable disclosure component.
  *
- * For `Accordion`s that are initially rendered closed, their children will not be rendered. When the `Accordion` is opened, the children will be rendered synchronously at that point.
+ * For `Accordion`s that are initially rendered closed, their children will not be rendered. When the `Accordion` is opened, or appears about to be opened, the children will be rendered at that point.
  */
 export function Accordion(props: AccordionProps): JSX.Element {
 	const {
@@ -100,6 +100,26 @@ export function Accordion(props: AccordionProps): JSX.Element {
 		renderChildren,
 		scrollBehaviour,
 	});
+
+	// Render children if it looks like the accordion is about to be opened
+	useEffect(() => {
+		if (renderChildren) {
+			return;
+		}
+
+		const summary = summaryRef.current;
+		if (!summary) {
+			return;
+		}
+
+		const controller = new AbortController();
+		const { signal } = controller;
+
+		summary.addEventListener('mouseenter', () => setRenderChildren(true), { signal });
+		summary.addEventListener('focusin', () => setRenderChildren(true), { signal });
+
+		return () => controller.abort();
+	}, [renderChildren, summaryRef]);
 
 	// Update open state if prop changes
 	useEffect(() => {

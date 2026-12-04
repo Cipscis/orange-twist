@@ -1,9 +1,6 @@
 @use "../theme/typography";
 
-// TODO: Style notice properly
-.notice {
-	@include typography.base-large;
-}
+.notice {}
 
 .notice--error {}
 

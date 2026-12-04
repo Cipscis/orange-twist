@@ -140,7 +140,7 @@ describe('CompletedTaskList', () => {
 
 	test('renders all completed tasks', async () => {
 		jest.useFakeTimers();
-		const { queryByText } = render(<CompletedTaskList open />);
+		const { queryByText } = render(<CompletedTaskList />);
 
 		// Wait for idle rendering to complete
 		act(() => jest.advanceTimersByTime(1500));
@@ -158,7 +158,7 @@ describe('CompletedTaskList', () => {
 
 	test('renders completed tasks in reverse order of completion', async () => {
 		jest.useFakeTimers();
-		const { queryAllByText } = render(<CompletedTaskList open />);
+		const { queryAllByText } = render(<CompletedTaskList />);
 
 		// Wait for idle rendering to complete
 		act(() => jest.advanceTimersByTime(1500));
