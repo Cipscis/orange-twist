@@ -1,7 +1,7 @@
-import type { Template } from '../types';
-import { ObjectStoreName } from '../metadata';
-import { getTemplateInternal } from '../internal';
-import { requestTransaction } from './requestTransaction';
+import type { Template } from '../../types';
+import { ObjectStoreName } from '../../metadata';
+import { getTemplateInternal } from '../../internal';
+import { requestTransaction } from '../requestTransaction';
 
 /**
  * Loads data from a single template.

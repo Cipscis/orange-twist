@@ -10,8 +10,10 @@ import {
 
 import type { DayTask } from '../../types';
 
-import { loadDayByDate } from '../loadDayByDate';
-import { loadDayTaskForDayAndTask } from '../loadDayTaskForDayAndTask';
+import {
+	loadDayByDate,
+	loadDayTaskForDayAndTask,
+} from '../load';
 import { ChangeEntityType, ChangeType } from '../types';
 import { addChangeListener } from '../liveAccessManager';
 

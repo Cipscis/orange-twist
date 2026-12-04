@@ -1,18 +1,21 @@
 import { getCurrentDate } from 'utils';
 
-import type { Day } from '../types';
+import type { Day } from '../../types';
+import { ObjectStoreName } from '../../metadata';
+import { getDayByDateInternal } from '../../internal';
 
-import { save } from './save';
-import { SaveType } from './SaveAction';
-
-import { loadDayByDate } from './loadDayByDate';
+import { SaveType } from '../SaveAction';
+import { addDay } from '../save';
+import { requestTransaction } from '../requestTransaction';
 
 /**
  * Loads the current day. If it doesn't already exist, it will be created.
  */
 export async function loadCurrentDay(): Promise<Day> {
 	const currentDate = getCurrentDate();
-	let currentDay = await loadDayByDate(currentDate);
+	const transaction = await requestTransaction([ObjectStoreName.DAY], 'readwrite');
+
+	let currentDay = await getDayByDateInternal(transaction, currentDate);
 
 	// If today already exists, provide it right away
 	if (currentDay) {
@@ -21,15 +24,15 @@ export async function loadCurrentDay(): Promise<Day> {
 
 	// Otherwise, create today then retrieve it again
 	// Calling `save` directly avoids displaying a "Saved" alert
-	await save([{
+	await addDay({
 		type: SaveType.DAY_ADD,
 		day: {
 			...currentDate,
 			note: '',
 		},
-	}]);
+	}, transaction);
 
-	currentDay = await loadDayByDate(currentDate);
+	currentDay = await getDayByDateInternal(transaction, currentDate);
 
 	if (!currentDay) {
 		throw new Error('Something went wrong with creating the current day');

@@ -4,7 +4,7 @@ import type { Task } from '../types';
 
 import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
-import { loadTask } from './loadTask';
+import { loadTask } from './load';
 
 /**
  * Provides live access to a task.

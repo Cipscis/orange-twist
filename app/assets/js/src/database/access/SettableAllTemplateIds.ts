@@ -8,7 +8,7 @@ import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 import { SaveType } from './SaveAction';
 
-import { loadAllTemplates } from './loadAllTemplates';
+import { loadAllTemplates } from './load';
 
 /**
  * Provides live access to a reorderable list of all template's IDs.

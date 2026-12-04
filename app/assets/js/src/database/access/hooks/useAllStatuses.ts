@@ -10,7 +10,7 @@ import {
 } from 'utils/asyncAction';
 
 import type { Status } from '../../types';
-import { loadAllStatuses } from '../loadAllStatuses';
+import { loadAllStatuses } from '../load';
 
 // An in-memory cache of statuses, used to load directly into success state if it's already been fetched
 let statuses: readonly Status[] | null = null;

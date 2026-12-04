@@ -29,6 +29,8 @@ export {
 	useSettableTask,
 	loadAllTasks,
 	useAllTasks,
+	loadTaskIdsForStatuses,
+	TaskSortingMethod,
 	useSettableUnfinishedTaskIds,
 	useCompletedTaskIds,
 

@@ -4,7 +4,7 @@ import type { Template } from '../types';
 import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 
-import { loadTemplateByAlias } from './loadTemplateByAlias';
+import { loadTemplateByAlias } from './load';
 
 /**
  * Provides live access to a template, specified by its alias.

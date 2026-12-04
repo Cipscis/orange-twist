@@ -1,7 +1,7 @@
-import type { Day } from '../types';
-import { ObjectStoreName } from '../metadata';
-import { getDayInternal } from '../internal';
-import { requestTransaction } from './requestTransaction';
+import type { Day } from '../../types';
+import { ObjectStoreName } from '../../metadata';
+import { getDayInternal } from '../../internal';
+import { requestTransaction } from '../requestTransaction';
 
 /**
  * Loads data from a single day.

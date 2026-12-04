@@ -1,8 +1,8 @@
-import type { Day } from '../types';
-import { ObjectStoreName } from '../metadata';
-import { getDayByDateInternal } from '../internal';
+import type { Day } from '../../types';
+import { ObjectStoreName } from '../../metadata';
+import { getDayByDateInternal } from '../../internal';
 
-import { requestTransaction } from './requestTransaction';
+import { requestTransaction } from '../requestTransaction';
 
 /**
  * Loads data from a day at a specified date, or resolves to `null` if no such day exists.

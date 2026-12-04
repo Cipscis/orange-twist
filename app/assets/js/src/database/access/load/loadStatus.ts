@@ -1,7 +1,7 @@
-import type { Status } from '../types';
-import { ObjectStoreName } from '../metadata';
-import { getStatusInternal } from '../internal';
-import { requestTransaction } from './requestTransaction';
+import type { Status } from '../../types';
+import { ObjectStoreName } from '../../metadata';
+import { getStatusInternal } from '../../internal';
+import { requestTransaction } from '../requestTransaction';
 
 /**
  * Loads data from a single status.

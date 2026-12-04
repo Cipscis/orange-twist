@@ -9,7 +9,7 @@ import {
 
 import { ChangeEntityType, ChangeType } from '../types';
 import { addChangeListener } from '../liveAccessManager';
-import { loadAllDays } from '../loadAllDays';
+import { loadAllDays } from '../load';
 
 /**
  * Attempts to load the IDs of all days immediately, sorted chronologically. Provides an {@linkcode AsyncActionState} representing the state of that loading operation.

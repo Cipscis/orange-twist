@@ -5,9 +5,11 @@ import type { Status, Task } from '../types';
 import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 
-import { loadTask } from './loadTask';
-import { loadStatusForTask } from './loadStatusForTask';
-import { loadStatus } from './loadStatus';
+import {
+	loadTask,
+	loadStatusForTask,
+	loadStatus,
+} from './load';
 
 /**
  * Provides live access to a task and its status, derived from its canonical day task.

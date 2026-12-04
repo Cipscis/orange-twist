@@ -7,7 +7,7 @@ import {
 	useAsyncAction,
 } from 'utils/asyncAction';
 
-import { loadDayTaskIdsForTask } from '../loadDayTaskIdsForTask';
+import { loadDayTaskIdsForTask } from '../load';
 import { ChangeEntityType, ChangeType } from '../types';
 import { addChangeListener } from '../liveAccessManager';
 

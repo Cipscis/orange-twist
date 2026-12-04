@@ -3,8 +3,10 @@ import { SettableLiveData } from 'utils/asyncAction';
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
 
-import { loadAllStatuses } from './loadAllStatuses';
-import { loadTaskIdsForStatuses } from './loadTaskIdsForStatuses';
+import {
+	loadAllStatuses,
+	loadTaskIdsForStatuses,
+} from './load';
 import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 import { SaveType } from './SaveAction';

@@ -9,7 +9,7 @@ import {
 
 import type { Day } from '../../types';
 
-import { loadCurrentDay } from '../loadCurrentDay';
+import { loadCurrentDay } from '../load';
 import { ChangeEntityType, ChangeType } from '../types';
 import { addChangeListener } from '../liveAccessManager';
 
