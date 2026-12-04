@@ -5,7 +5,9 @@ import { AsyncActionStateType } from 'utils/asyncAction';
 import type { useSettableDayTask } from 'database';
 
 import {
-	Loader,
+	IconButton,
+	IconButtonLoader,
+	InlineNoteLoader,
 	Notice,
 	NoticeVariant,
 } from 'components/shared';
@@ -24,7 +26,11 @@ export function DayTaskLoader(props: DayTaskLoaderProps): JSX.Element {
 	} = props;
 
 	if (dayTaskDataState.getterState.type === AsyncActionStateType.INITIAL) {
-		return <Loader />;
+		return <div class="task" aria-busy>
+			<IconButtonLoader />
+			<IconButtonLoader />
+			<InlineNoteLoader />
+		</div>;
 	}
 
 	if (dayTaskDataState.getterState.type === AsyncActionStateType.ERROR) {
