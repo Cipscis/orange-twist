@@ -113,9 +113,10 @@ export function Accordion(props: AccordionProps): JSX.Element {
 		}
 
 		const controller = new AbortController();
+		const { signal } = controller;
 
-		summary.addEventListener('mouseenter', () => setRenderChildren(true));
-		summary.addEventListener('focusin', () => setRenderChildren(true));
+		summary.addEventListener('mouseenter', () => setRenderChildren(true), { signal });
+		summary.addEventListener('focusin', () => setRenderChildren(true), { signal });
 
 		return () => controller.abort();
 	}, [renderChildren, summaryRef]);
