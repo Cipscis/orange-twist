@@ -4,7 +4,6 @@ import { AsyncActionStateType } from 'utils/asyncAction';
 import type { useSettableDay } from 'database';
 
 import {
-	Loader,
 	Notice,
 	NoticeVariant,
 } from 'components/shared';

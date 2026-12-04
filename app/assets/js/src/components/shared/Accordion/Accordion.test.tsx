@@ -4,13 +4,11 @@ import {
 	afterEach,
 	describe,
 	expect,
-	jest,
 	test,
 } from '@jest/globals';
 import '@testing-library/jest-dom/jest-globals';
 
 import {
-	act,
 	cleanup,
 	render,
 } from '@testing-library/preact';

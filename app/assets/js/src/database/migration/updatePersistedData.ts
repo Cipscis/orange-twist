@@ -1,6 +1,6 @@
 import type { DatabaseData } from '../types';
 import { getDatabaseVersion } from '../utils';
-import { dbName, dbVersion } from '../metadata';
+import { dbName } from '../metadata';
 
 import { getTaggedLsDump } from './getTaggedLsDump';
 import { getTaggedDbDump } from './getTaggedDbDump';
