@@ -6,6 +6,8 @@ import {
 	useState,
 } from 'preact/hooks';
 
+import { requestAsyncCallback } from 'utils/requestAsyncCallback';
+
 import { Accordion } from 'components/shared';
 
 import { UnfinishedTaskList } from './UnfinishedTaskList';
@@ -14,7 +16,7 @@ import { UnfinishedTaskList } from './UnfinishedTaskList';
  * Renders an accordion containing a list of all unfinished tasks. Auto-expands when it's close to entering the viewport, but not during the first moments of loading.
  */
 export function UnfinishedTaskListAccordion(): JSX.Element {
-	const accordionRef = useRef(null);
+	const accordionRef = useRef<HTMLDivElement>(null);
 
 	const [intersected, setIntersected] = useState(false);
 
@@ -33,7 +35,7 @@ export function UnfinishedTaskListAccordion(): JSX.Element {
 		);
 	}, []);
 
-	// Use an IntersectionObserver to automatically expand the accordion once it comes into view, but not within the very first moments of loading
+	// Use an IntersectionObserver to automatically expand the accordion once it comes into view, but not within the very first moments of loading when it may still be in view
 	useEffect(() => {
 		if (intersected) {
 			return;
@@ -45,21 +47,26 @@ export function UnfinishedTaskListAccordion(): JSX.Element {
 		}
 
 		const controller = new AbortController();
-		const delay = 500;
+		const { signal } = controller;
 
-		if (performance.now() > delay) {
-			observer.observe(accordion);
-			controller.signal.addEventListener(
-				'abort',
-				() => observer.disconnect(),
-			);
-		} else {
-			const timeout = setTimeout(() => observer.observe(accordion), delay);
-			controller.signal.addEventListener(
-				'abort',
-				() => clearTimeout(timeout)
-			);
+		function observeAccordion(accordion: HTMLElement) {
+			requestAsyncCallback((deadline) => {
+				if (
+					!deadline.didTimeout &&
+					deadline.timeRemaining() < 16.7
+				) {
+					observeAccordion(accordion);
+					return;
+				}
+
+				observer.observe(accordion);
+				signal.addEventListener(
+					'abort',
+					() => observer.disconnect(),
+				);
+			}, { signal });
 		}
+		observeAccordion(accordion);
 
 		return () => controller.abort();
 	}, [observer, intersected]);
