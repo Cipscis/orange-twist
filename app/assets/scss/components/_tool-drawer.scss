@@ -17,6 +17,7 @@ $_animation-speed: animation.$speed-fast;
 
 .tool-drawer {
 	width: min-content;
+	grid-row-end: span calc(infinity);
 
 	position: sticky;
 	top: $_offset-large;
