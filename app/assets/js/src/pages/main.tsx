@@ -16,7 +16,14 @@ if (main === null) {
 render(<OrangeTwist scrollToActiveDay>
 	<AllDays />
 
-	<UnfinishedTaskList />
+	<Accordion
+		class="orange-twist__section"
+		summary={
+			<h2 class="orange-twist__title">Tasks</h2>
+		}
+	>
+		<UnfinishedTaskList />
+	</Accordion>
 
 	<Accordion
 		class="orange-twist__section"
