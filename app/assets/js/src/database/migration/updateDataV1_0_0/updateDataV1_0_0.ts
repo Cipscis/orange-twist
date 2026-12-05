@@ -127,7 +127,7 @@ async function collectDayTaskData(
 	reportProgress?: (progress: number) => void,
 ): Promise<VersionedDatabaseDataByVersion<'2.0.0'>['day_task']> {
 	const dayTasks = legacyData.data['day-tasks'];
-	if (dayTasks.length === 0) {
+	if (!dayTasks || dayTasks.length === 0) {
 		return [];
 	}
 

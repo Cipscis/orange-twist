@@ -14,7 +14,7 @@ export const databaseDataSchemaV1_0_0 = z.object({
 		z.object({
 			days: legacyDaysSchema,
 			tasks: legacyTasksSchema,
-			['day-tasks']: legacyDayTasksSchema,
+			['day-tasks']: z.optional(legacyDayTasksSchema),
 			templates: z.optional(legacyTemplatesSchema),
 		}),
 	]),
