@@ -1,4 +1,3 @@
-import { h, Fragment } from 'preact';
 import { useCallback, useEffect } from 'preact/hooks';
 
 import { Command } from 'types/Command';
@@ -12,7 +11,6 @@ import {
 import { save, type SaveAction } from 'database';
 
 import * as ui from 'ui';
-import { Loader } from 'components/shared';
 
 /**
  * Register the "Save data" command and its keyboard shortcut.
@@ -45,10 +43,7 @@ export function useCommandDataSave(): void {
 				return;
 			}
 
-			ui.alert(<>
-				<span>Saving...</span>
-				<Loader immediate />
-			</>, { id, duration: null });
+			ui.alert('Saving...', { id, duration: null, loading: true });
 
 			try {
 				await save(saveActions);

@@ -1,5 +1,3 @@
-import { h, Fragment } from 'preact';
-
 import { extractError } from 'utils/extractError';
 import { nextFrame } from 'utils/nextFrame';
 import { AsyncAction } from 'utils/asyncAction';
@@ -7,7 +5,6 @@ import { AsyncAction } from 'utils/asyncAction';
 import { measureAsync } from 'dev/profiling';
 
 import * as ui from 'ui';
-import { Loader } from 'components/shared';
 
 import type { TaggedVersionedDatabaseData } from '../types';
 import { noticeImport } from '../access';
@@ -22,12 +19,10 @@ const alertId = 'importing';
  * If an error is encountered, a UI alert will be shown.
  */
 export async function importBackup(): Promise<void> {
-	ui.alert(<>
-		<span>Choose import file...</span>
-		<Loader immediate />
-	</>, {
+	ui.alert('Choose import file...', {
 		id: alertId,
 		duration: null,
+		loading: true,
 	});
 
 	const data = await getTaggedBackupDataFromFile();
