@@ -3,7 +3,7 @@ import { h, type JSX } from 'preact';
 import type { Status } from 'database';
 import { AsyncActionStateType, type AsyncActionState } from 'utils/asyncAction';
 
-import { IconButtonLoader } from 'components/shared';
+import { IconButton, IconButtonLoader } from 'components/shared';
 
 import {
 	type StatusPickerSyncProps,
@@ -32,8 +32,13 @@ export function StatusPickerLoader(props: StatusPickerLoaderProps): JSX.Element 
 	}
 
 	if (statusAsyncState.type === AsyncActionStateType.ERROR) {
-		// TODO: Handle this error state somehow
-		return null;
+		return <IconButton
+			icon="!"
+			title={statusAsyncState.error.message}
+			style={{
+				'--colour': 'var(--red)',
+			}}
+		/>;
 	}
 
 	if (statusesAsyncState.type === AsyncActionStateType.ERROR) {
