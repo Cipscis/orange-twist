@@ -15,9 +15,15 @@ $_offset-small: $_offset-large - $_padding-small;
 
 $_animation-speed: animation.$speed-fast;
 
+:root {
+	--tool-drawer__padding: 0;
+	@include layout.bp-small {
+		--tool-drawer__padding: #{spacing.$sm};
+	}
+}
+
 .tool-drawer {
 	width: min-content;
-	grid-row-end: span calc(infinity);
 
 	position: sticky;
 	top: $_offset-large;
@@ -39,13 +45,14 @@ $_animation-speed: animation.$speed-fast;
 
 .tool-drawer__items {
 	@include list-reset;
+	position: absolute;
 
 	display: grid;
 	grid-template-columns: 1fr;
 	gap: spacing.$sm;
+	padding: var(--tool-drawer__padding);
 
 	@include layout.bp-small {
-		padding: $_padding-small;
 		@include patterns.frosted-glass;
 		& {
 			border: 1px solid var(--accent);
@@ -95,7 +102,7 @@ $_animation-speed: animation.$speed-fast;
 		border-bottom-right-radius: $_border-radius;
 		border-left-color: var(--bg);
 
-		left: calc(100% - 1px);
+		left: var(--tool-drawer__width);
 	}
 	.tool-drawer--right & {
 		border-top-left-radius: $_border-radius;
@@ -112,15 +119,16 @@ $_animation-speed: animation.$speed-fast;
 
 @include layout.bp-small {
 	.tool-drawer {
+		--tool-drawer__width: calc(var(--tool-drawer__padding) * 2 + var(--icon-button__size));
 		&:not(.tool-drawer--open) {
 			&.tool-drawer--left {
-				transform: translateX(-100%);
+				transform: translateX(calc(-1 * var(--tool-drawer__width) - 1px));
 			}
 		}
 
 		&.tool-drawer--open {
 			&.tool-drawer--right {
-				transform: translateX(-100%);
+				transform: translateX(calc(-1 * var(--tool-drawer__width)));
 			}
 		}
 	}

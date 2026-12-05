@@ -5,10 +5,8 @@
 
 @use "../tools" as *;
 
-$icon-button__size: 2em;
-
 .icon-button--loader {
-	font-size: $icon-button__size;
+	font-size: var(--icon-button__size);
 }
 
 .icon-button--primary,
@@ -22,7 +20,7 @@ $icon-button__size: 2em;
 		display: grid;
 		place-items: center;
 
-		height: $icon-button__size;
+		height: var(--icon-button__size);
 		aspect-ratio: 1 / 1;
 		border-radius: radius.$md-rel;
 
