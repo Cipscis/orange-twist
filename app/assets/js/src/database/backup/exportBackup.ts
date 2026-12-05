@@ -1,7 +1,4 @@
-import { h, Fragment } from 'preact';
-
 import * as ui from 'ui';
-import { Loader } from 'components/shared';
 
 import { getTaggedDbDump } from '../migration';
 import { dbName, dbVersion } from '../metadata';
@@ -13,13 +10,11 @@ const id = 'exporting';
  * Construct a database backup and prompt the user to save it to a file.
  */
 export async function exportBackup(): Promise<void> {
-	ui.alert(<>
-		<span>Creating export file...</span>
-		<Loader immediate />
-	</>, {
+	ui.alert('Creating export file...', {
 		id,
 		duration: null,
 		dismissible: false,
+		loading: true,
 	});
 
 	const data = await getTaggedDbDump(dbName, dbVersion);

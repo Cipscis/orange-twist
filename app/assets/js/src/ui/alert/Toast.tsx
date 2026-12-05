@@ -11,7 +11,11 @@ import {
 	CSSKeyframes,
 } from 'utils';
 import { IconName } from 'types/IconName';
-import { ButtonVariant, IconButton } from 'components/shared';
+import {
+	ButtonVariant,
+	IconButton,
+	Loader,
+} from 'components/shared';
 
 import { removeToast, renderToasts } from './toast-controller';
 
@@ -34,10 +38,15 @@ export interface ToastProps {
 	 * @default false
 	 */
 	dismissible?: boolean;
+	/**
+	 * If set, displays a loader next to the message.
+	 */
+	loading?: boolean;
 }
 
 const defaultToastProps = {
 	dismissible: false,
+	loading: false,
 } as const satisfies DefaultsFor<ToastProps>;
 
 /**
@@ -49,6 +58,7 @@ export function Toast(props: ToastProps): JSX.Element {
 		message,
 		duration,
 		dismissible,
+		loading,
 	} = {
 		...defaultToastProps,
 		...props,
@@ -199,7 +209,10 @@ export function Toast(props: ToastProps): JSX.Element {
 			/>
 		}
 		<div class="toast__body">
-			<span class="toast__message">{message}</span>
+			<span class="toast__message">
+				{message}
+				{loading && <Loader immediate />}
+			</span>
 			{
 				dismissible &&
 				<IconButton

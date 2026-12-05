@@ -14,6 +14,7 @@ export type ToastOptions = ExpandType<Partial<Omit<ToastProps, 'message'>>>;
 const defaults = {
 	duration: 2000,
 	dismissible: false,
+	loading: false,
 } as const satisfies DefaultsFor<Omit<ToastOptions, 'id'>>;
 
 /**
@@ -67,6 +68,7 @@ export function alert(
 			message,
 			duration: options.duration ?? null,
 			dismissible: options.dismissible,
+			loading: options.loading,
 		};
 		toasts.push(newToast);
 	}
