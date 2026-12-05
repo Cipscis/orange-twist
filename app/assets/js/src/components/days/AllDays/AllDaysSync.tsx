@@ -41,7 +41,7 @@ export function AllDaysSync(props: AllDaysSyncProps): JSX.Element {
 	const currentDayIndex = dayIds.findIndex((id) => id === currentDay.id);
 
 	const currentDaysWindowSize = 3;
-	const currentDaysWindowStart = currentDayIndex - currentDaysWindowSize;
+	const currentDaysWindowStart = Math.max(0, currentDayIndex - currentDaysWindowSize);
 	const currentDaysWindowEnd = currentDayIndex + currentDaysWindowSize + 1;
 
 	const previousDayIds = useMemo(() => {

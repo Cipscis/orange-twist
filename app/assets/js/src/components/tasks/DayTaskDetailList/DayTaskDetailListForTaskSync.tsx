@@ -28,7 +28,7 @@ export function DayTaskDetailListForTaskSync(props: DayTaskDetailListForTaskSync
 	const openIndex = currentDayTaskIndex ?? dayTaskIds.length - 1;
 
 	const currentDayTasksWindowSize = 3;
-	const currentDayTasksWindowStart = openIndex - currentDayTasksWindowSize;
+	const currentDayTasksWindowStart = Math.max(0, openIndex - currentDayTasksWindowSize);
 	const currentDayTasksWindowEnd = openIndex + currentDayTasksWindowSize + 1;
 
 	const previousDayTaskIds = useMemo(() => {
