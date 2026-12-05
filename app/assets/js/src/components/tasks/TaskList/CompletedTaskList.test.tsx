@@ -166,9 +166,10 @@ describe('CompletedTaskList', () => {
 
 		await waitFor(() => {
 			const tasks = queryAllByText(/^Task /);
+			// Tasks with their canonical day task on the same day are sorted by descending ID
 			expect(tasks.map(({ textContent }) => textContent)).toEqual([
-				'Task two',
 				'Task five',
+				'Task two',
 				'Task three',
 			]);
 		});

@@ -121,8 +121,12 @@ export async function loadTaskIdsForStatuses(
 					({ day }) => day === id
 				);
 
-				// TODO: Apply any tie-breakers
-				return matchingDayTasks;
+				// Within a day, sort canonical day tasks by their tasks' ID (newer tasks first)
+				const sortedMatchingDayTasks = matchingDayTasks.toSorted(
+					({ task: taskA }, { task: taskB }) => taskB - taskA
+				);
+
+				return sortedMatchingDayTasks;
 			}
 		);
 
