@@ -9,10 +9,6 @@
 
 @use "../tools" as *;
 
-$_offset-large: spacing.$md;
-$_padding-small: spacing.$sm;
-$_offset-small: $_offset-large - $_padding-small;
-
 $_animation-speed: animation.$speed-fast;
 
 :root {
@@ -26,7 +22,7 @@ $_animation-speed: animation.$speed-fast;
 	width: min-content;
 
 	position: sticky;
-	top: $_offset-large;
+	top: spacing.$md;
 	z-index: 2;
 
 	transition: transform $_animation-speed animation.$easing-default;
@@ -39,7 +35,8 @@ $_animation-speed: animation.$speed-fast;
 	}
 
 	@include layout.bp-small {
-		top: $_offset-small;
+		// This is the height of sticky headers that can contain interactive elements
+		top: rem(42px)
 	}
 }
 
