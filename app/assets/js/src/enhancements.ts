@@ -29,7 +29,7 @@ function insertDevCss() {
 }
 
 /**
- * Insert the extra CSS file for dev CSS.
+ * Insert the extra CSS file for preview CSS.
  */
 function insertPreviewCss() {
 	const cssLink = document.createElement('link');

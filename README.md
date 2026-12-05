@@ -69,7 +69,7 @@ Orange Twist has a GitHub action set up to build the project and deploy to [oran
 
 GitHub pages only allows for a single deploy target per repo. So a separate [orange-twist-next](https://github.com/Cipscis/orange-twist-next) repo exists for managing preview builds.
 
-To deploy a new preview build, point the `main` branch of `orange-twist-next` to the upstream branch that should be deployed as a preview build. This will trigger a GitHub Pages deploy to [next.orange-twist.curly.kiwi](next.orange-twist.curly.kiwi). This fork is configured to set `NEXT = "true"` during its build, resulting in a preview build.
+To deploy a new preview build, point the `main` branch of `orange-twist-next` to the upstream branch that should be deployed as a preview build. This will trigger a GitHub Pages deploy to [next.orange-twist.curly.kiwi](https://next.orange-twist.curly.kiwi). This fork is configured to set `NEXT = true` during its build, resulting in a preview build.
 
 ## Dependencies
 
