@@ -10,8 +10,7 @@ You will need to install [Node.js](https://nodejs.org/en/) before working on thi
 
 1. Clone the repository using `git clone https://github.com/cipscis/orange-twist.git`.
 2. Run `npm install` to install development dependencies.
-3. Create a [`.env`](#env) file.
-4. Run `npm start` to run the local server and watch CSS and JS files for changes.
+3. Run `npm start` to run the local server and watch CSS and JS files for changes. If you haven't created a [`.env`](#env) file, this will create one for you with default values.
 
 Usually, you will just want to run `npm start`, but this project also provides several npm scripts including:
 
@@ -42,6 +41,10 @@ Used to determine what optimisations to use when running the build process.
 
 Used by [Express](https://expressjs.com/) to determine which port to use when running a local Node.js server.
 
+* `NEXT?: boolean`
+
+This controls some changes in output for preview builds, e.g. a `-next` suffix to the version and a "Preview" ribbon. Development builds always act as though `NEXT` is true.
+
 * `SHOW_FPS?: boolean`
 
 If true, an FPS counter will display in the top left corner in development mode.
@@ -51,10 +54,21 @@ An example `.env` file you can use for development is:
 ```
 MODE = "development"
 PORT = "8080"
-SHOW_FPS = "false"
+SHOW_FPS = false
+NEXT = false
 ```
 
 This file is intended to differ from environment to environment, so it is ignored by Git.
+
+## Deploying
+
+Orange Twist has a GitHub action set up to build the project and deploy to [orange-twist.curly.kiwi](https://orange-twist.curly.kiwi) via GitHub Pages automatically on any merge to the `main` branch.
+
+### Preview builds
+
+GitHub pages only allows for a single deploy target per repo. So a separate [orange-twist-next](https://github.com/Cipscis/orange-twist-next) repo exists for managing preview builds.
+
+To deploy a new preview build, point the `main` branch of `orange-twist-next` to the upstream branch that should be deployed as a preview build. This will trigger a GitHub Pages deploy to [next.orange-twist.curly.kiwi](https://next.orange-twist.curly.kiwi). This fork is configured to set `NEXT = true` during its build, resulting in a preview build.
 
 ## Dependencies
 

@@ -177,7 +177,13 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 
 	return <>
 		{
-			__IS_DEV__ && <span class="dev-ribbon">unreleased</span>
+			__IS_NEXT__ && <span class="preview-ribbon">
+				{
+					__IS_DEV__
+						? 'development'
+						: 'preview'
+				}
+			</span>
 		}
 
 		<CommandPalette

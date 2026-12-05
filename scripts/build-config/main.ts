@@ -10,11 +10,13 @@ const env = getEnv();
 const {
 	MODE,
 	SHOW_FPS,
+	NEXT,
 } = env;
 const isDev = MODE === 'development';
+const isNext = isDev || NEXT === 'true';
 const showFps = Boolean(SHOW_FPS && SHOW_FPS !== 'false');
 
-const version = packageJson.version + (isDev ? '-next' : '');
+const version = packageJson.version + (isNext ? '-next' : '');
 
 export const config: BuildOptions = {
 	entryPoints: [
@@ -35,6 +37,7 @@ export const config: BuildOptions = {
 	define: {
 		['__VERSION__']: JSON.stringify(version),
 		['__IS_DEV__']: JSON.stringify(isDev),
+		['__IS_NEXT__']: JSON.stringify(isNext),
 		['__SHOW_FPS_COUNTER__']: JSON.stringify(showFps),
 	},
 };
