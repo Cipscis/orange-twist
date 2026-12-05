@@ -17,11 +17,17 @@
 .drag-list__item {
 	display: flex;
 	align-items: start;
+	view-transition-class: drag-list__item;
 }
 
 @media (pointer: coarse) {
 	.drag-list__drag-handle {
 		display: none;
+	}
+
+	// Reordering on a touch device involves more operations, so speed up the view transition
+	::view-transition-group(.drag-list__item) {
+		animation-duration: 0.1s;
 	}
 }
 
