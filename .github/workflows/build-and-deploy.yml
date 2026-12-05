@@ -20,6 +20,12 @@ jobs:
         with:
           node-version: 26
 
+      # .env.overrides is used to make GitHub environment variables available to Node scripts
+      - name: Create .env.overrides file
+        run: |
+          touch .env.overrides
+          echo NEXT = ${{ vars.NEXT || false }} >> .env.overrides
+
       - name: Build
         run: |
           npm ci

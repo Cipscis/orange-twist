@@ -7,7 +7,7 @@
 	"scripts": {
 		"server": "node --env-file-if-exists=.env scripts/server.ts",
 
-		"build:js": "node --env-file-if-exists=.env scripts/build.ts",
+		"build:js": "node --env-file-if-exists=.env --env-file-if-exists=.env.overrides scripts/build.ts",
 		"build:css": "sass app/assets/scss:app/assets/css --style=compressed",
 		"build": "concurrently --group \"npm:build:*\"",
 
