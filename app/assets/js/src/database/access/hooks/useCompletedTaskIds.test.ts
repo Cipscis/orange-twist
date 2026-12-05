@@ -109,7 +109,8 @@ describe('useCompletedTaskIds', () => {
 			await waitFor(() => {
 				expect(result.current).toEqual({
 					type: AsyncActionStateType.SUCCESS,
-					data: [1, 2, 3],
+					// Tasks with their canonical day task on the same day are sorted by descending ID
+					data: [2, 1, 3],
 					loading: false,
 					progress: null,
 				} satisfies AsyncActionState<readonly number[]>);
