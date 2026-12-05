@@ -16,6 +16,10 @@
 
 @layer sub-components {
 	// Sub-components
+	:root {
+		--icon-button__size: 2rem;
+	}
+
 	@include meta.load-css("sub-components/button");
 	@include meta.load-css("sub-components/content");
 	@include meta.load-css("sub-components/drag-list");
