@@ -44,11 +44,14 @@ function insertPreviewCss() {
  * Update the document title and favicon to reflect that the app is running in dev mode.
  */
 function displayPreviewMode() {
-	document.title += ' (Next)';
+	const suffix = __IS_DEV__ ? 'Dev' : 'Next';
+
+	document.title += ` (${suffix})`;
 
 	const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 	if (favicon) {
-		favicon.href = '/favicon-dev.svg';
+		const faviconSuffix = __IS_DEV__ ? 'dev' : 'next';
+		favicon.href = `/favicon-${faviconSuffix}.svg`;
 	}
 }
 
