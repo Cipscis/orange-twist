@@ -28,7 +28,7 @@ export async function addMissingDayTasks(
 			// First, determine if there is a task status mismatch and, if so, what the day name of the task's final day task is
 			const [taskStatusMismatch, finalDayTaskDayName] = getTaskStatusMismatch(
 				taskInfo,
-				legacyData.data['day-tasks'],
+				legacyData.data['day-tasks'] ?? [],
 			);
 
 			// We only need to do anything if there is a task status mismatch
@@ -59,13 +59,16 @@ export async function addMissingDayTasks(
 			(dayToUse.tasks as typeof dayToUse.tasks[number][]).push(taskInfo.id);
 
 			// Create a new day task
-			const newDayTask: VersionedDatabaseDataByVersion<'1.0.0'>['data']['day-tasks'][number][1] = {
+			const newDayTask: Required<VersionedDatabaseDataByVersion<'1.0.0'>['data']>['day-tasks'][number][1] = {
 				dayName: dayNameToUse,
 				taskId: taskInfo.id,
 				status: taskInfo.status,
 				summary: null,
 				note: 'This day task was created automatically during database migration, to ensure the task\'s final status is unchanged.',
 			};
+			if (!updatedLegacyData.data['day-tasks']) {
+				updatedLegacyData.data['day-tasks'] = [];
+			}
 			updatedLegacyData.data['day-tasks'].push([
 				encodeDayTaskKey(newDayTask),
 				newDayTask,
@@ -83,7 +86,7 @@ export async function addMissingDayTasks(
  */
 function getTaskStatusMismatch(
 	taskInfo: Readonly<VersionedDatabaseDataByVersion<'1.0.0'>['data']['tasks'][number][1]>,
-	dayTasks: Readonly<VersionedDatabaseDataByVersion<'1.0.0'>['data']['day-tasks']>,
+	dayTasks: Readonly<Required<VersionedDatabaseDataByVersion<'1.0.0'>['data']>['day-tasks']>,
 ): readonly [taskStatusMismatch: boolean, finalDayTaskDayName: string | null] {
 	const unsortedTaskDayTasks = dayTasks.filter(
 		([key]) => {
