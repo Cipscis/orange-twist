@@ -1,6 +1,7 @@
 import { assertAllUnionMembersHandled } from 'utils';
 
 import type { DatabaseData, TaggedVersionedDatabaseData } from '../types';
+import { currentSchemaVersion } from '../metadata';
 
 import { createMinimalData } from './createMinimalData';
 import { updateDataV1_0_0 } from './updateDataV1_0_0';
@@ -19,8 +20,7 @@ export async function updateData(
 		// Update to v2.0.0
 		const updatedData = await updateDataV1_0_0(data.data, reportProgress);
 		return updatedData;
-	} else if (data.schemaVersion === '2.0.0') {
-		// v2.0.0 is the current version
+	} else if (data.schemaVersion === currentSchemaVersion) {
 		return data.data;
 	} else {
 		assertAllUnionMembersHandled(data);
