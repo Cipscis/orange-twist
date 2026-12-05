@@ -145,4 +145,5 @@ beforeAll(() => {
 Object.assign(global, {
 	__VERSION__: `${packageJson.version}-test`,
 	__IS_DEV__: false,
+	__IS_NEXT__: false,
 });
