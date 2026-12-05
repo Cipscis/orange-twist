@@ -3,8 +3,8 @@ import { loadEnvFile } from 'node:process';
 
 const defaultEnv = `MODE = "development"
 PORT = "8080"
-NEXT = "false"
-SHOW_FPS = "false"`;
+NEXT = false
+SHOW_FPS = false`;
 
 function init() {
 	try {
