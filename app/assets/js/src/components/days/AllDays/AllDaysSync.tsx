@@ -5,6 +5,7 @@ import {
 } from 'preact';
 import { useCallback, useMemo } from 'preact/hooks';
 
+import { groupAroundCurrent } from 'utils/groupAroundCurrent';
 import type { Day } from 'database';
 
 import { Command } from 'types/Command';
@@ -40,19 +41,14 @@ export function AllDaysSync(props: AllDaysSyncProps): JSX.Element {
 
 	const currentDayIndex = dayIds.findIndex((id) => id === currentDay.id);
 
-	const currentDaysWindowSize = 3;
-	const currentDaysWindowStart = Math.max(0, currentDayIndex - currentDaysWindowSize);
-	const currentDaysWindowEnd = currentDayIndex + currentDaysWindowSize + 1;
-
-	const previousDayIds = useMemo(() => {
-		return dayIds.slice(0, currentDaysWindowStart);
-	}, [dayIds, currentDaysWindowStart]);
-	const currentDayIds = useMemo(() => {
-		return dayIds.slice(currentDaysWindowStart, currentDaysWindowEnd);
-	}, [dayIds, currentDaysWindowStart, currentDaysWindowEnd]);
-	const futureDayIds = useMemo(() => {
-		return dayIds.slice(currentDaysWindowEnd);
-	}, [dayIds, currentDaysWindowEnd]);
+	const [
+		previousDayIds,
+		currentDayIds,
+		futureDayIds,
+	] = useMemo(
+		() => groupAroundCurrent(dayIds, currentDayIndex),
+		[dayIds, currentDayIndex],
+	);
 
 	return <>
 		{dayIds.length <= 1 && (
