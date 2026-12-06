@@ -11,12 +11,15 @@ const {
 	MODE,
 	SHOW_FPS,
 	NEXT,
+	COMMIT_HASH,
 } = env;
 const isDev = MODE === 'development';
 const isNext = isDev || NEXT === 'true';
 const showFps = Boolean(SHOW_FPS && SHOW_FPS !== 'false');
 
-const version = packageJson.version + (isNext ? '-next' : '');
+const version = packageJson.version +
+	(isNext ? '-next' : '') +
+	(COMMIT_HASH ? `-${COMMIT_HASH.substring(0, 8)}` : '');
 
 export const config: BuildOptions = {
 	entryPoints: [
