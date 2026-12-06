@@ -1,7 +1,7 @@
 import { h, type JSX } from 'preact';
 import { useCallback } from 'preact/hooks';
 
-import { isValidDateString } from 'utils';
+import { isValidDateString } from 'utils/isValidDateString';
 
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
@@ -22,7 +22,7 @@ import {
 } from 'components/shared';
 
 import { DayTaskDetailListForTask } from '../../../tasks/DayTaskDetailList';
-import { TaskNote } from '../TaskNote';
+import { TaskNoteSync } from '../TaskNote';
 
 interface TaskDetailSyncProps {
 	task: Task;
@@ -75,7 +75,7 @@ export function TaskDetailSync(props: TaskDetailSyncProps): JSX.Element | null {
 			content={`## ${task.name}`}
 			inline
 		/>
-		<TaskNote taskId={task.id} />
+		<TaskNoteSync task={task} setData={setTask} />
 		<DayTaskDetailListForTask taskId={task.id} />
 
 		<Button
