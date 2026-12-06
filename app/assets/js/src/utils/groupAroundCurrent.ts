@@ -16,7 +16,7 @@ const defaults = {
 /**
  * Splits an array into three parts, with a small window around a specified current index.
  *
- * This is useful for splitting long lists where only a small consecutive portion is useful up so only the useful part can be initially loaded and displayed.
+ * This is useful for splitting long lists where only a small contiguous portion is useful up so only the useful part can be initially loaded and displayed.
  */
 export function groupAroundCurrent<T>(
 	arr: readonly T[],
