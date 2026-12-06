@@ -1,5 +1,17 @@
 @use "theme/typography";
 
+:root {
+	// Prevent the root participating in view transitions, to allow interactivity during view transitions
+	// https://www.bram.us/2025/01/29/view-transitions-page-interactivity/
+	view-transition-name: none;
+}
+
+::view-transition {
+	// Allow clicks to pass through view transition snapshots, to allow interactivity during view transitions
+	// https://www.bram.us/2025/01/29/view-transitions-page-interactivity/
+	pointer-events: none;
+}
+
 * {
 	box-sizing: border-box;
 }
