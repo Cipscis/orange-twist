@@ -17,11 +17,19 @@
 .drag-list__item {
 	display: flex;
 	align-items: start;
+	view-transition-class: drag-list__item;
 }
 
 @media (pointer: coarse) {
 	.drag-list__drag-handle {
 		display: none;
+	}
+
+	::view-transition-group(.drag-list__item) {
+		// Reordering on a touch device involves more operations, so speed up the view transition
+		animation-duration: 0.1s;
+		// ease-out easing provides more immediate feedback
+		animation-timing-function: ease-out;
 	}
 }
 
