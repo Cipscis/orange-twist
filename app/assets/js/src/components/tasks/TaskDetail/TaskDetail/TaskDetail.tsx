@@ -1,6 +1,10 @@
 import { h, type JSX } from 'preact';
 
-import { useSettableTask } from 'database';
+import {
+	useCurrentDayTaskForTask,
+	useDayTaskIdsForTask,
+	useSettableTask,
+} from 'database';
 
 import { TaskDetailLoader } from './TaskDetailLoader';
 
@@ -17,8 +21,12 @@ export function TaskDetail(props: TaskDetailProps): JSX.Element {
 	} = props;
 
 	const taskDataState = useSettableTask(taskId);
+	const dayTaskIdsDataState = useDayTaskIdsForTask(taskId);
+	const currentDayTaskDataState = useCurrentDayTaskForTask(taskId);
 
 	return <TaskDetailLoader
 		taskDataState={taskDataState}
+		dayTaskIdsDataState={dayTaskIdsDataState}
+		currentDayTaskDataState={currentDayTaskDataState}
 	/>;
 }

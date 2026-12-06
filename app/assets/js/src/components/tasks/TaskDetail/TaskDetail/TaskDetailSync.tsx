@@ -1,7 +1,7 @@
 import { h, type JSX } from 'preact';
 import { useCallback } from 'preact/hooks';
 
-import { isValidDateString } from 'utils';
+import { isValidDateString } from 'utils/isValidDateString';
 
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
@@ -21,12 +21,14 @@ import {
 	Markdown,
 } from 'components/shared';
 
-import { DayTaskDetailListForTask } from '../../../tasks/DayTaskDetailList';
-import { TaskNote } from '../TaskNote';
+import { DayTaskDetailListForTaskSync } from '../../../tasks/DayTaskDetailList';
+import { TaskNoteSync } from '../TaskNote';
 
 interface TaskDetailSyncProps {
 	task: Task;
 	setTask: (data: Partial<Task>) => Promise<void>;
+	dayTaskIds: readonly number[];
+	currentDayTaskId?: number;
 }
 
 /**
@@ -35,6 +37,9 @@ interface TaskDetailSyncProps {
 export function TaskDetailSync(props: TaskDetailSyncProps): JSX.Element | null {
 	const {
 		task,
+		setTask,
+		dayTaskIds,
+		currentDayTaskId,
 	} = props;
 
 	/**
@@ -75,8 +80,11 @@ export function TaskDetailSync(props: TaskDetailSyncProps): JSX.Element | null {
 			content={`## ${task.name}`}
 			inline
 		/>
-		<TaskNote taskId={task.id} />
-		<DayTaskDetailListForTask taskId={task.id} />
+		<TaskNoteSync task={task} setData={setTask} />
+		<DayTaskDetailListForTaskSync
+			dayTaskIds={dayTaskIds}
+			currentDayTaskId={currentDayTaskId}
+		/>
 
 		<Button
 			onClick={addNewDayTask}
