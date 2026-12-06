@@ -25,7 +25,8 @@ jobs:
       - name: Create .env.overrides file
         run: |
           touch .env.overrides
-          echo NEXT = ${{ vars.NEXT || false }} >> .env.overrides
+          echo "NEXT = ${{ vars.NEXT || false }}" >> .env.overrides
+          echo "COMMIT_HASH = ${{ github.sha }}" >> .env.overrides
 
       - name: Build
         run: |
