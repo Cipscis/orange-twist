@@ -5,6 +5,8 @@ import {
 } from 'preact';
 import { useMemo } from 'preact/hooks';
 
+import { groupAroundCurrent } from 'utils/groupAroundCurrent';
+
 import { Accordion, AccordionScrollBehaviour } from 'components/shared';
 
 import { DayTaskDetailListSync } from './DayTaskDetailListSync';
@@ -27,19 +29,14 @@ export function DayTaskDetailListForTaskSync(props: DayTaskDetailListForTaskSync
 	const currentDayTaskIndex = currentDayTaskId && dayTaskIds.findIndex((id) => id === currentDayTaskId);
 	const openIndex = currentDayTaskIndex ?? dayTaskIds.length - 1;
 
-	const currentDayTasksWindowSize = 3;
-	const currentDayTasksWindowStart = openIndex - currentDayTasksWindowSize;
-	const currentDayTasksWindowEnd = openIndex + currentDayTasksWindowSize + 1;
-
-	const previousDayTaskIds = useMemo(() => {
-		return dayTaskIds.slice(0, currentDayTasksWindowStart);
-	}, [dayTaskIds, currentDayTasksWindowStart]);
-	const currentDayTaskIds = useMemo(() => {
-		return dayTaskIds.slice(currentDayTasksWindowStart, currentDayTasksWindowEnd);
-	}, [dayTaskIds, currentDayTasksWindowStart, currentDayTasksWindowEnd]);
-	const futureDayTaskIds = useMemo(() => {
-		return dayTaskIds.slice(currentDayTasksWindowEnd);
-	}, [dayTaskIds, currentDayTasksWindowEnd]);
+	const [
+		previousDayTaskIds,
+		currentDayTaskIds,
+		futureDayTaskIds,
+	] = useMemo(
+		() => groupAroundCurrent(dayTaskIds, openIndex),
+		[dayTaskIds, openIndex],
+	);
 
 	return <>
 		{previousDayTaskIds.length > 0 &&
