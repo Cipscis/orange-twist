@@ -21,12 +21,14 @@ import {
 	Markdown,
 } from 'components/shared';
 
-import { DayTaskDetailListForTask } from '../../../tasks/DayTaskDetailList';
+import { DayTaskDetailListForTaskSync } from '../../../tasks/DayTaskDetailList';
 import { TaskNoteSync } from '../TaskNote';
 
 interface TaskDetailSyncProps {
 	task: Task;
 	setTask: (data: Partial<Task>) => Promise<void>;
+	dayTaskIds: readonly number[];
+	currentDayTaskId?: number;
 }
 
 /**
@@ -35,6 +37,9 @@ interface TaskDetailSyncProps {
 export function TaskDetailSync(props: TaskDetailSyncProps): JSX.Element | null {
 	const {
 		task,
+		setTask,
+		dayTaskIds,
+		currentDayTaskId,
 	} = props;
 
 	/**
@@ -76,7 +81,10 @@ export function TaskDetailSync(props: TaskDetailSyncProps): JSX.Element | null {
 			inline
 		/>
 		<TaskNoteSync task={task} setData={setTask} />
-		<DayTaskDetailListForTask taskId={task.id} />
+		<DayTaskDetailListForTaskSync
+			dayTaskIds={dayTaskIds}
+			currentDayTaskId={currentDayTaskId}
+		/>
 
 		<Button
 			onClick={addNewDayTask}
