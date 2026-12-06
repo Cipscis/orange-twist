@@ -25,9 +25,11 @@
 		display: none;
 	}
 
-	// Reordering on a touch device involves more operations, so speed up the view transition
 	::view-transition-group(.drag-list__item) {
+		// Reordering on a touch device involves more operations, so speed up the view transition
 		animation-duration: 0.1s;
+		// ease-out easing provides more immediate feedback
+		animation-timing-function: ease-out;
 	}
 }
 
