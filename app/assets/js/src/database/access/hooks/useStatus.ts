@@ -5,6 +5,7 @@ import {
 	LiveData,
 	useAsyncAction,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import type { Status } from '../../types';
 import { loadStatus } from '../load';
@@ -26,6 +27,11 @@ export function useStatus(statusId: number): AsyncActionState<Status> {
 			},
 			// No need to re-fetch status data, because it never changes
 		);
+
+		if (__IS_DEV__) {
+			measureAction(`status ${statusId}`, liveStatus);
+		}
+
 		liveStatus.observe();
 		return liveStatus;
 	}, [statusId]);

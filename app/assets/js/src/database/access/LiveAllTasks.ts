@@ -1,4 +1,5 @@
 import { LiveData } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import type { Task } from '../types';
 import { loadAllTasks } from './load';
@@ -28,5 +29,9 @@ export class LiveAllTasks extends LiveData<readonly Task[]> {
 				},
 			}
 		);
+
+		if (__IS_DEV__) {
+			measureAction('all tasks', this);
+		}
 	}
 }

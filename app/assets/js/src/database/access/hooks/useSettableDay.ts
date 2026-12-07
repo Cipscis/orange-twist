@@ -6,6 +6,7 @@ import {
 	useSettableLiveData,
 	type UseSettableLiveDataResult,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
@@ -70,6 +71,11 @@ export function useSettableDay(dayId: number): UseSettableLiveDataResult<Day> {
 				}
 			},
 		});
+
+		if (__IS_DEV__) {
+			measureAction(`day ${dayId}`, settableDay.getter);
+		}
+
 		settableDay.observe();
 
 		return settableDay;

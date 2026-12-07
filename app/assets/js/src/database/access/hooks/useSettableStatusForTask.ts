@@ -6,6 +6,7 @@ import {
 	useSettableLiveData,
 	type UseSettableLiveDataResult,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
@@ -67,6 +68,11 @@ export function useSettableStatusForTask(taskId: number): UseSettableLiveDataRes
 				}
 			},
 		});
+
+		if (__IS_DEV__) {
+			measureAction(`status for task ${taskId}`, settableStatusForTask.getter);
+		}
+
 		settableStatusForTask.observe();
 		return settableStatusForTask;
 	}, [taskId]);

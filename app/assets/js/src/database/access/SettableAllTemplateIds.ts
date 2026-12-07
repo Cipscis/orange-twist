@@ -1,5 +1,6 @@
 import { AsyncActionStateType, SettableLiveData } from 'utils/asyncAction';
 import { sortBySortIndex } from 'utils/sortBySortIndex';
+import { measureAction } from 'dev/profiling';
 
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
@@ -58,5 +59,9 @@ export class SettableAllTemplateIds extends SettableLiveData<readonly number[]> 
 				}
 			},
 		});
+
+		if (__IS_DEV__) {
+			measureAction('all template IDs', this.getter);
+		}
 	}
 }

@@ -6,6 +6,7 @@ import {
 	LiveData,
 	useAsyncAction,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import type { Day } from '../../types';
 
@@ -60,6 +61,11 @@ export function useDay(dayId: number): AsyncActionState<Day> {
 				},
 			}
 		);
+
+		if (__IS_DEV__) {
+			measureAction(`day ${dayId}`, liveDay);
+		}
+
 		liveDay.observe();
 		return liveDay;
 	}, [dayId]);

@@ -1,4 +1,5 @@
 import { AsyncActionStateType, LiveData } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import type { Status } from '../types';
 
@@ -66,5 +67,9 @@ export class LiveStatusForTask extends LiveData<Status> {
 				},
 			}
 		);
+
+		if (__IS_DEV__) {
+			measureAction(`status for task ${taskId}`, this);
+		}
 	}
 }
