@@ -2,6 +2,7 @@ import { h, type JSX } from 'preact';
 import {
 	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from 'preact/hooks';
@@ -143,7 +144,7 @@ export function InlineNote(props: InlineNoteProps): JSX.Element {
 	}, [isEditing, isDirty]);
 
 	// Automatically focus on input when entering edit mode
-	useEffect(() => {
+	useLayoutEffect(() => {
 		if (isEditing) {
 			inputRef.current?.focus();
 		}
