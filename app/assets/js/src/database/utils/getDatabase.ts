@@ -32,12 +32,14 @@ export async function getDatabase(
 	dbPromise = promise;
 
 	const existingDbVersion = await getDatabaseVersion();
+	const noPriorDatabase = existingDbVersion === null;
 	const dbNeedsUpdatedData = (
 		// The database did not exist before, or...
-		existingDbVersion === null ||
+		noPriorDatabase ||
 		// The version we want to use now is newer than the old one
 		existingDbVersion < dbVersion
 	);
+	const reportUpdateProgress = dbNeedsUpdatedData && !noPriorDatabase;
 
 	const progressSegments = [0.5, 0.5];
 	const updateDataAction = new AsyncAction(
@@ -56,7 +58,7 @@ export async function getDatabase(
 	);
 
 	const alertId = 'updateDataAlert';
-	if (dbNeedsUpdatedData) {
+	if (reportUpdateProgress) {
 		ui.progress({
 			message: 'Updating data...',
 			action: updateDataAction,
@@ -93,7 +95,7 @@ export async function getDatabase(
 					}
 				);
 
-				if (dbNeedsUpdatedData) {
+				if (reportUpdateProgress) {
 					ui.progress({
 						message: 'Updating data...',
 						action: fillDatabaseAction,
