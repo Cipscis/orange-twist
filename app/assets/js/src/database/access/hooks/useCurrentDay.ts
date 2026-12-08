@@ -6,6 +6,7 @@ import {
 	LiveData,
 	useAsyncAction,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import type { Day } from '../../types';
 
@@ -45,6 +46,11 @@ export function useCurrentDay(): AsyncActionState<Day> {
 				},
 			}
 		);
+
+		if (__IS_DEV__) {
+			measureAction('current day', liveCurrentDay);
+		}
+
 		liveCurrentDay.observe();
 		return liveCurrentDay;
 	}, []);

@@ -1,4 +1,5 @@
 import { AsyncActionStateType, SettableLiveData } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
@@ -63,5 +64,9 @@ export class SettableLiveTemplate extends SettableLiveData<Template> {
 				}
 			},
 		});
+
+		if (__IS_DEV__) {
+			measureAction(`template ${templateId}`, this.getter);
+		}
 	}
 }

@@ -1,4 +1,5 @@
 import { LiveData } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import {
 	loadAllStatuses,
@@ -48,5 +49,9 @@ export class LiveCompletedTaskIds extends LiveData<readonly number[]> {
 				},
 			}
 		);
+
+		if (__IS_DEV__) {
+			measureAction('completed task IDs', this);
+		}
 	}
 }

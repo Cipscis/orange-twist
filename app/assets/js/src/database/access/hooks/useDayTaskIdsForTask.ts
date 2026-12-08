@@ -6,6 +6,7 @@ import {
 	LiveData,
 	useAsyncAction,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import { loadDayTaskIdsForTask } from '../load';
 import { ChangeEntityType, ChangeType } from '../types';
@@ -51,6 +52,11 @@ export function useDayTaskIdsForTask(taskId: number): AsyncActionState<readonly 
 				},
 			}
 		);
+
+		if (__IS_DEV__) {
+			measureAction(`day task IDs for task ${taskId}`, liveDayTaskIds);
+		}
+
 		liveDayTaskIds.observe();
 		return liveDayTaskIds;
 	}, [taskId]);

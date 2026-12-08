@@ -1,4 +1,5 @@
 import { SettableLiveData } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
@@ -57,5 +58,9 @@ export class LiveSettableUnfinishedTaskIds extends SettableLiveData<readonly num
 				addChangeListener(ChangeType.DELETE, changeEntityTasks, getData);
 			},
 		});
+
+		if (__IS_DEV__) {
+			measureAction('unfinished task IDs', this.getter);
+		}
 	}
 }

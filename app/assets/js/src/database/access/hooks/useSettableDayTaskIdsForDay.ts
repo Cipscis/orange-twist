@@ -7,6 +7,7 @@ import {
 	useSettableLiveData,
 	type UseSettableLiveDataResult,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import { fireCommand } from 'registers/commands';
 import { Command } from 'types/Command';
@@ -68,6 +69,11 @@ export function useSettableDayTaskIdsForDay(dayId: number): UseSettableLiveDataR
 				}
 			},
 		});
+
+		if (__IS_DEV__) {
+			measureAction(`day task IDs for day ${dayId}`, liveDayTaskIds.getter);
+		}
+
 		liveDayTaskIds.observe();
 		return liveDayTaskIds;
 	}, [dayId]);

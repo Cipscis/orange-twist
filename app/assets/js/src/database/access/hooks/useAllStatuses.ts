@@ -8,6 +8,7 @@ import {
 	type AsyncActionState,
 	LiveData,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import type { Status } from '../../types';
 import { loadAllStatuses } from '../load';
@@ -38,6 +39,9 @@ export function useAllStatuses(): AsyncActionState<readonly Status[]> {
 			},
 			// No need to re-fetch status data, because it never changes
 		);
+
+		measureAction('all statuses', liveStatusesGlobal);
+
 		liveStatusesGlobal.observe();
 		return liveStatusesGlobal;
 	}, []);

@@ -7,6 +7,7 @@ import {
 	LiveData,
 	useAsyncAction,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import type { DayTask } from '../../types';
 
@@ -69,6 +70,11 @@ export function useCurrentDayTaskForTask(taskId: number): AsyncActionState<DayTa
 				},
 			}
 		);
+
+		if (__IS_DEV__) {
+			measureAction(`current day task for task ${taskId}`, liveCurrentDayTaskForTask);
+		}
+
 		liveCurrentDayTaskForTask.observe();
 		return liveCurrentDayTaskForTask;
 	}, [taskId]);

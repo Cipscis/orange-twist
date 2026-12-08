@@ -6,6 +6,7 @@ import {
 	LiveData,
 	useAsyncAction,
 } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import { ChangeEntityType, ChangeType } from '../types';
 import { addChangeListener } from '../liveAccessManager';
@@ -45,6 +46,11 @@ export function useAllDayIds(): AsyncActionState<readonly number[]> {
 				},
 			}
 		);
+
+		if (__IS_DEV__) {
+			measureAction('all day IDs', liveAllDayIds);
+		}
+
 		liveAllDayIds.observe();
 		return liveAllDayIds;
 	}, []);
