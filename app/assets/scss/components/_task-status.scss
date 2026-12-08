@@ -8,6 +8,7 @@
 
 .task-status {
 	position: relative;
+	anchor-scope: all;
 
 	--_gap: #{spacing.$sm};
 }
