@@ -86,7 +86,7 @@ export function createTestData(): DatabaseData {
 			2: {
 				id: 2,
 				name: 'Template 2 name',
-				alias: 'template-2-alias',
+				alias: 'template-2-name',
 				definition: 'Template 2',
 				sortIndex: 0,
 			},

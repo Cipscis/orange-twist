@@ -34,15 +34,24 @@ export async function updateTemplateInternal(
 		const templateCursorValue = templateCursor.value as Template;
 
 		// Ensure alias remains derived from name
-		const templateToSave = structuredClone(template) as OptionalExcept<
-			Template, 'id'
-		>;
-		if (
-			'name' in templateToSave &&
-			typeof templateToSave.name === 'string'
-		) {
-			templateToSave.alias = getTemplateAlias(templateToSave.name);
-		}
+		const withAlias = (() => {
+			if (
+				'name' in template &&
+				typeof template.name === 'string'
+			) {
+				return {
+					alias: getTemplateAlias(template.name),
+				};
+			}
+
+			return {};
+		})();
+		const templateToSave = Object.assign(
+			structuredClone(template) as OptionalExcept<
+				Template, 'id'
+			>,
+			withAlias,
+		);
 
 		requests.push(
 			getIdbRequestPromise(

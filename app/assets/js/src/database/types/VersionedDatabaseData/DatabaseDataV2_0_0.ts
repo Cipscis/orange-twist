@@ -68,12 +68,12 @@ const templateSchema = z.intersection(
 	z.readonly(
 		z.object({
 			id: z.number(),
+			/** kebab-case alias derived from name */
+			alias: z.string(),
 		}),
 	),
 	z.object({
 		name: z.string(),
-		/** kebab-case alias derived from name */
-		alias: z.string(),
 		definition: z.string(),
 		sortIndex: z.nullable(z.number()),
 	}),
