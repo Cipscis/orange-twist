@@ -41,6 +41,7 @@ export type { ExpandType } from './ExpandType';
 export type { ImmutableKeys } from './ImmutableKeys';
 export type { KeysOfUnion } from './KeysOfUnion';
 export type { MutableKeys } from './MutableKeys';
+export type { MutableKeysOfUnion } from './MutableKeysOfUnion';
 export type { OptionalExcept } from './OptionalExcept';
 export type { StringWithAutocomplete } from './StringWithAutocomplete';
 export type { WithOptional } from './WithOptional';
