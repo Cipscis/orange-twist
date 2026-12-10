@@ -1,4 +1,5 @@
 import type { DefaultsFor } from 'utils/DefaultsFor';
+import { DerivedEventTarget } from 'utils/DerivedEventTarget';
 
 import {
 	ChangeEntityType,
@@ -9,14 +10,14 @@ import {
 import { syncChange } from './syncManager';
 
 /**
- * Internal record of {@linkcode EventTarget}s for various observable objects.
+ * Internal record of {@linkcode DerivedEventTarget}s for various observable objects.
  */
 export const eventTargetLookup = {
-	[ChangeEntityType.DAY]: new Map<number | null, EventTarget>(),
-	[ChangeEntityType.TASK]: new Map<number | null, EventTarget>(),
-	[ChangeEntityType.DAY_TASK]: new Map<number | null, EventTarget>(),
-	[ChangeEntityType.TEMPLATE]: new Map<number | null, EventTarget>(),
-	[ChangeEntityType.IMAGE]: new Map<number | null, EventTarget>(),
+	[ChangeEntityType.DAY]: new Map<number | null, DerivedEventTarget>(),
+	[ChangeEntityType.TASK]: new Map<number | null, DerivedEventTarget>(),
+	[ChangeEntityType.DAY_TASK]: new Map<number | null, DerivedEventTarget>(),
+	[ChangeEntityType.TEMPLATE]: new Map<number | null, DerivedEventTarget>(),
+	[ChangeEntityType.IMAGE]: new Map<number | null, DerivedEventTarget>(),
 };
 
 /**
@@ -102,7 +103,7 @@ export function addChangeListener<T extends ChangeEntityType>(
 	const changeTargetId = id ?? null;
 	const changeTarget = eventTargetLookup[type].getOrInsert(
 		changeTargetId,
-		new EventTarget(),
+		new DerivedEventTarget(),
 	);
 
 	changeTarget.addEventListener(eventType, callback, options);

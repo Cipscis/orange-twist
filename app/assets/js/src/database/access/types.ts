@@ -39,4 +39,4 @@ export const ChangeType = {
 	CHANGE: 'change',
 	DELETE: 'delete',
 } as const;
-export type ChangeType = EnumTypeOf<typeof ChangeType>;
+export type ChangeType = EnumTypeOf<typeof ChangeType> | `${EnumTypeOf<typeof ChangeType>}/${string}`;
