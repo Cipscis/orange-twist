@@ -34,9 +34,8 @@ export function useDayTaskIdsForDay(dayId: number): AsyncActionState<readonly nu
 				observeState(getData, state, signal) {
 					if (state.type === AsyncActionStateType.SUCCESS) {
 						for (const id of state.data) {
-						// TODO: Limit refreshes to when the day task's sortIndex was updated
 							addChangeListener(
-								ChangeType.CHANGE,
+								`${ChangeType.CHANGE}/sortIndex`,
 								{ type: ChangeEntityType.DAY_TASK, id },
 								() => getData(),
 								{ signal },

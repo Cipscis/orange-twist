@@ -51,9 +51,8 @@ export function useSettableDayTaskIdsForDay(dayId: number): UseSettableLiveDataR
 			observeState(getData, state, signal) {
 				if (state.type === AsyncActionStateType.SUCCESS) {
 					for (const id of state.data) {
-						// TODO: Limit refreshes to when the day task's sortIndex was updated
 						addChangeListener(
-							ChangeType.CHANGE,
+							`${ChangeType.CHANGE}/sortIndex`,
 							{ type: ChangeEntityType.DAY_TASK, id },
 							() => getData(),
 							{ signal },

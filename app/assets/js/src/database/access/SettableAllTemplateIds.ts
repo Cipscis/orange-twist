@@ -41,9 +41,8 @@ export class SettableAllTemplateIds extends SettableLiveData<readonly number[]> 
 			observeState(getData, state, signal) {
 				if (state.type === AsyncActionStateType.SUCCESS) {
 					for (const id of state.data) {
-						// TODO: Limit refreshes to when the template's sortIndex was updated
 						addChangeListener(
-							ChangeType.CHANGE,
+							`${ChangeType.CHANGE}/sortIndex`,
 							{ type: ChangeEntityType.TEMPLATE, id },
 							() => getData(),
 							{ signal },

@@ -39,8 +39,7 @@ export class LiveCompletedTaskIds extends LiveData<readonly number[]> {
 					// TODO: Find a way to only observe changes to canonical day tasks
 					const changeEntityDayTasks = { type: ChangeEntityType.DAY_TASK };
 					addChangeListener(ChangeType.ADD, changeEntityDayTasks, getData);
-					// TODO: Only care about when the status has changed
-					addChangeListener(ChangeType.CHANGE, changeEntityDayTasks, getData);
+					addChangeListener(`${ChangeType.CHANGE}/status`, changeEntityDayTasks, getData);
 					addChangeListener(ChangeType.DELETE, changeEntityDayTasks, getData);
 
 					const changeEntityTasks = { type: ChangeEntityType.TASK };
