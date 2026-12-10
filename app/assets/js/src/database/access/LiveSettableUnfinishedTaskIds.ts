@@ -46,14 +46,12 @@ export class LiveSettableUnfinishedTaskIds extends SettableLiveData<readonly num
 				// TODO: Find a way to only observe changes to canonical day tasks
 				const changeEntityDayTasks = { type: ChangeEntityType.DAY_TASK };
 				addChangeListener(ChangeType.ADD, changeEntityDayTasks, getData);
-				// TODO: Only care about when the status has changed
-				addChangeListener(ChangeType.CHANGE, changeEntityDayTasks, getData);
+				addChangeListener(`${ChangeType.CHANGE}/status`, changeEntityDayTasks, getData);
 				addChangeListener(ChangeType.DELETE, changeEntityDayTasks, getData);
 
 				const changeEntityTasks = { type: ChangeEntityType.TASK };
 				addChangeListener(ChangeType.ADD, changeEntityTasks, getData);
-				// TODO: Only care about when sortIndex has changed
-				addChangeListener(ChangeType.CHANGE, changeEntityTasks, getData);
+				addChangeListener(`${ChangeType.CHANGE}/sortIndex`, changeEntityTasks, getData);
 				// TODO: Find a way to only observe changes to tasks without a canonical day task
 				addChangeListener(ChangeType.DELETE, changeEntityTasks, getData);
 			},
