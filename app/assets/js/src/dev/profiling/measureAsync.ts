@@ -11,6 +11,7 @@ export function measureAsync<T>(name: string, fn: () => Promise<T>): Promise<T> 
 			undefined,
 			'Profiling',
 			'Orange Twist',
+			'secondary',
 		);
 	});
 	return promise;
