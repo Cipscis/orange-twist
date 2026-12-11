@@ -3,16 +3,16 @@
  */
 export function measureAsync<T>(name: string, fn: () => Promise<T>): Promise<T> {
 	const start = performance.now();
-	const promise = fn();
-	promise.then(() => {
-		console.timeStamp(
-			name,
-			start,
-			undefined,
-			'Profiling',
-			'Orange Twist',
-			'secondary',
-		);
-	});
-	return promise;
+	return fn()
+		.then((result) => {
+			console.timeStamp(
+				name,
+				start,
+				undefined,
+				'Profiling',
+				'Orange Twist',
+				'secondary',
+			);
+			return result;
+		});
 }
