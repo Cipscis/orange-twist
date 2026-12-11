@@ -125,9 +125,14 @@ function mockPerformanceApi() {
 	};
 }
 
+function mockConsoleTimestamp() {
+	window.console.timeStamp = () => {};
+}
+
 mockBroadcastChannelApi();
 mockCSS();
 mockPerformanceApi();
+mockConsoleTimestamp();
 
 configMocks({
 	afterEach,
