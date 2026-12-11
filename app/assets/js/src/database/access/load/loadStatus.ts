@@ -3,13 +3,31 @@ import { ObjectStoreName } from '../../metadata';
 import { getStatusInternal } from '../../internal';
 import { requestTransaction } from '../requestTransaction';
 
+const statusRequests = new Map<number, Promise<Status | null>>();
+
 /**
  * Loads data from a single status.
  */
-export async function loadStatus(id: number): Promise<Status | null> {
-	const transaction = await requestTransaction([ObjectStoreName.STATUS], 'readonly');
+export function loadStatus(id: number): Promise<Status | null> {
+	// Concurrent status loading is common, so reuse ongoing requestss
+	if (statusRequests.has(id)) {
+		return statusRequests.get(id)!;
+	}
 
-	const status = await getStatusInternal(transaction, id);
+	const { promise, resolve, reject } = Promise.withResolvers<Status | null>();
+	statusRequests.set(id, promise);
 
-	return status;
+	requestTransaction([ObjectStoreName.STATUS], 'readonly')
+		.then((transaction) => {
+			getStatusInternal(transaction, id)
+				.then(resolve)
+				.catch(reject)
+				.finally(() => {
+					// Statuses never change, so there's no reason not to continue reusing a request
+					// statusRequests.delete(id);
+				});
+		})
+		.catch(reject);
+
+	return promise;
 }
