@@ -43,9 +43,6 @@ export function measureAction<T, A extends unknown[]>(
 			'AsyncAction',
 			'Orange Twist',
 			'error',
-			{
-				test: 'foo',
-			},
 		);
 	});
 }
