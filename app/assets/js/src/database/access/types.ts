@@ -1,5 +1,7 @@
 import type { EnumTypeOf } from 'utils/EnumTypeOf';
+import type { MutableKeysOfUnion } from 'utils/MutableKeysOfUnion';
 
+import type { DatabaseData } from '../types';
 import { ObjectStoreName } from '../metadata';
 
 export const ChangeEntityType = {
@@ -34,9 +36,14 @@ export interface ChangeEntity<T extends ChangeEntityType> {
 	readonly id?: number;
 }
 
+/**
+ * All possible keys for change entities in the database.
+ */
+type MutableDBKeys = MutableKeysOfUnion<DatabaseData[ChangeEntityType][number]>;
+
 export const ChangeType = {
 	ADD: 'add',
 	CHANGE: 'change',
 	DELETE: 'delete',
 } as const;
-export type ChangeType = EnumTypeOf<typeof ChangeType>;
+export type ChangeType = EnumTypeOf<typeof ChangeType> | `${typeof ChangeType.CHANGE}/${MutableDBKeys}`;

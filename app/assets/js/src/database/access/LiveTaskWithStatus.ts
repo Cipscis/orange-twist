@@ -86,8 +86,9 @@ export class LiveTaskWithStatus extends LiveData<[Task, Status]> {
 							{ signal },
 						);
 
+						// Only care about status changes for day tasks
 						addChangeListener(
-							ChangeType.CHANGE,
+							`${ChangeType.CHANGE}/status`,
 							dayTaskChangeEntity,
 							getData,
 							{ signal },

@@ -17,13 +17,17 @@ export async function saveDay(
 	const dayToSave: Parameters<typeof updateDayInternal>[1] = {
 		id: action.id,
 	};
+
+	const derivedEvents: ChangeType[] = [];
 	if (typeof action.day.note !== 'undefined') {
 		dayToSave.note = action.day.note;
+		derivedEvents.push(`${ChangeType.CHANGE}/note`);
 	}
+	const eventName = derivedEvents.length === 1 ? derivedEvents[0] : ChangeType.CHANGE;
 
 	await updateDayInternal(transaction, dayToSave);
 
 	transaction.addEventListener('complete', () => {
-		noticeChange(ChangeType.CHANGE, { type: ChangeEntityType.DAY, id: action.id });
+		noticeChange(eventName, { type: ChangeEntityType.DAY, id: action.id });
 	});
 }

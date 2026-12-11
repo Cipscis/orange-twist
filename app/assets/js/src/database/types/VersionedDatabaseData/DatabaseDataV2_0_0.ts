@@ -3,70 +3,114 @@ import * as z from 'zod/mini';
 import { isZodSchemaType } from 'utils';
 import { IconName } from 'types/IconName';
 
+const daySchema = z.intersection(
+	z.readonly(
+		z.object({
+			id: z.number(),
+			year: z.number(),
+			month: z.number(),
+			day: z.number(),
+		})
+	),
+	z.object({
+		note: z.string(),
+	}),
+);
+
+const taskSchema = z.intersection(
+	z.readonly(
+		z.object({
+			id: z.number(),
+		}),
+	),
+	z.object({
+		name: z.string(),
+		note: z.string(),
+		sortIndex: z.nullable(z.number()),
+	}),
+);
+
+const dayTaskSchema = z.intersection(
+	z.readonly(
+		z.object({
+			id: z.number(),
+			day: z.number(),
+			task: z.number(),
+		}),
+	),
+	z.object({
+		note: z.string(),
+		summary: z.nullable(z.string()),
+		sortIndex: z.nullable(z.number()),
+		status: z.number(),
+	}),
+);
+
+const statusSchema = z.intersection(
+	z.readonly(
+		z.object({
+			id: z.readonly(z.number()),
+		}),
+	),
+	z.object({
+		/** A human-readable name for this status, in sentence case */
+		name: z.string(),
+		/** The name of an icon use when representing this task as an icon */
+		icon: z.enum(IconName),
+		/** A CSS colour to use when representing this task as an icon */
+		colour: z.string(),
+		/** Whether or not a task with this status should be considered "completed" */
+		completed: z.boolean(),
+	}),
+);
+
+const templateSchema = z.intersection(
+	z.readonly(
+		z.object({
+			id: z.number(),
+			/** kebab-case alias derived from name */
+			alias: z.string(),
+		}),
+	),
+	z.object({
+		name: z.string(),
+		definition: z.string(),
+		sortIndex: z.nullable(z.number()),
+	}),
+);
+
+const imageSchema = z.readonly(
+	z.object({
+		id: z.number(),
+		hash: z.string(),
+		file: z.instanceof(Blob),
+	}),
+);
+
 export const databaseDataSchemaV2_0_0 = z.object({
 	day: z.record(
 		z.number(),
-		z.object({
-			id: z.readonly(z.number()),
-			year: z.readonly(z.number()),
-			month: z.readonly(z.number()),
-			day: z.readonly(z.number()),
-			note: z.string(),
-		}),
+		daySchema,
 	),
 	task: z.record(
 		z.number(),
-		z.object({
-			id: z.readonly(z.number()),
-			name: z.string(),
-			note: z.string(),
-			sortIndex: z.nullable(z.number()),
-		}),
+		taskSchema,
 	),
 	day_task: z.record(
 		z.number(),
-		z.object({
-			id: z.readonly(z.number()),
-			day: z.readonly(z.number()),
-			task: z.readonly(z.number()),
-			note: z.string(),
-			summary: z.nullable(z.string()),
-			sortIndex: z.nullable(z.number()),
-			status: z.number(),
-		}),
+		dayTaskSchema,
 	),
 	status: z.record(
 		z.number(),
-		z.object({
-			id: z.readonly(z.number()),
-			/** A human-readable name for this status, in sentence case */
-			name: z.string(),
-			/** The name of an icon use when representing this task as an icon */
-			icon: z.enum(IconName),
-			/** A CSS colour to use when representing this task as an icon */
-			colour: z.string(),
-			/** Whether or not a task with this status should be considered "completed" */
-			completed: z.boolean(),
-		}),
+		statusSchema,
 	),
 	template: z.record(
 		z.number(),
-		z.object({
-			id: z.readonly(z.number()),
-			name: z.string(),
-			/** kebab-case alias derived from name */
-			alias: z.readonly(z.string()),
-			definition: z.string(),
-			sortIndex: z.nullable(z.number()),
-		}),
+		templateSchema,
 	),
 	image: z.record(
 		z.number(),
-		z.object({
-			id: z.readonly(z.number()),
-			hash: z.readonly(z.string()),
-			file: z.instanceof(Blob),
-		}),
+		imageSchema,
 	),
 });
 

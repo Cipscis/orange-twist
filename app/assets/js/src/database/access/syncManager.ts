@@ -8,7 +8,10 @@ import { noticeChange, noticeImport } from './liveAccessManager';
 const syncMessageSchema = z.union([
 	z.literal('import'),
 	z.tuple([
-		z.enum(Object.values(ChangeType)),
+		z.union([
+			z.enum(Object.values(ChangeType)),
+			z.string(),
+		]),
 		z.object({
 			type: z.readonly(
 				z.enum(Object.values(ChangeEntityType))
@@ -39,7 +42,14 @@ function handleSyncMessage(message: SyncMessage): void {
 		return;
 	}
 
-	noticeChange(...message, { sync: false });
+	const [type, entity] = message;
+
+	noticeChange(
+		// This type assertion may not be safe, but noticing a change of an invalid type causes no harm
+		type as ChangeType,
+		entity,
+		{ sync: false },
+	);
 }
 
 /**

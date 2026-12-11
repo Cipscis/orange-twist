@@ -17,18 +17,24 @@ export async function saveTask(
 	const taskToSave: Parameters<typeof updateTaskInternal>[1] = {
 		id: action.id,
 	};
+
+	const derivedEvents: ChangeType[] = [];
 	if (typeof action.task.name !== 'undefined') {
 		taskToSave.name = action.task.name;
+		derivedEvents.push(`${ChangeType.CHANGE}/name`);
 	}
 	if (typeof action.task.note !== 'undefined') {
 		taskToSave.note = action.task.note;
+		derivedEvents.push(`${ChangeType.CHANGE}/note`);
 	}
 	if (typeof action.task.sortIndex !== 'undefined') {
 		taskToSave.sortIndex = action.task.sortIndex;
+		derivedEvents.push(`${ChangeType.CHANGE}/sortIndex`);
 	}
+	const eventName = derivedEvents.length === 1 ? derivedEvents[0] : ChangeType.CHANGE;
 
 	transaction.addEventListener('complete', () => {
-		noticeChange(ChangeType.CHANGE, { type: ChangeEntityType.TASK, id: action.id });
+		noticeChange(eventName, { type: ChangeEntityType.TASK, id: action.id });
 	});
 
 	return updateTaskInternal(transaction, taskToSave);

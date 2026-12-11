@@ -36,9 +36,11 @@ export async function addTemplateInternal(
 		}
 	}
 
-	// Ensure alias is derived from name
-	const templateToAdd = structuredClone(template) as WithOptional<Template, 'id'>;
-	templateToAdd.alias = getTemplateAlias(template.name);
+	const templateToAdd = Object.assign(
+		structuredClone(template) as WithOptional<Template, 'id'>,
+		// Ensure alias remains derived from name
+		{ alias: getTemplateAlias(template.name) },
+	);
 
 	const request = templateOS.add(templateToAdd);
 
