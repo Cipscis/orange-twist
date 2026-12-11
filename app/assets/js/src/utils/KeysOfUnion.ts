@@ -1,7 +1,7 @@
 /**
  * Constructs a union consisting of all possible keys of all members of a given union.
  *
- * When using the `keyof` operator on a union type, only keys accessible through all members of that union.
+ * When using the `keyof` operator on a union type, it only provides keys accessible through all members of that union.
  *
  * @see {@link https://github.com/Microsoft/TypeScript/issues/12948 `keyof` union type should produce union of keys, not intersection of keys}
  *
