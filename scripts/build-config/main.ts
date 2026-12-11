@@ -21,6 +21,10 @@ const version = packageJson.version +
 	(isNext ? '-next' : '') +
 	(COMMIT_HASH ? `-${COMMIT_HASH.substring(0, 8)}` : '');
 
+const versionLink = COMMIT_HASH
+	? `https://github.com/Cipscis/orange-twist/commit/${COMMIT_HASH}`
+	: 'https://github.com/Cipscis/orange-twist/blob/main/CHANGELOG.md';
+
 export const config: BuildOptions = {
 	entryPoints: [
 		`${src}/priority.ts`,
@@ -39,6 +43,7 @@ export const config: BuildOptions = {
 	minify: !isDev,
 	define: {
 		['__VERSION__']: JSON.stringify(version),
+		['__VERSION_LINK__']: JSON.stringify(versionLink),
 		['__IS_DEV__']: JSON.stringify(isDev),
 		['__IS_NEXT__']: JSON.stringify(isNext),
 		['__SHOW_FPS_COUNTER__']: JSON.stringify(showFps),

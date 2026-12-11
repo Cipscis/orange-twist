@@ -5,6 +5,9 @@
 /** The current version of the app, read out of the package.json file. */
 declare const __VERSION__: string;
 
+/** A link to information about the current version of the app. */
+declare const __VERSION_LINK__: string;
+
 /** Whether or not the current build is in development mode. */
 declare const __IS_DEV__: boolean;
 
