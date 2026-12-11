@@ -36,14 +36,19 @@ export async function requestTransaction(
 	// Allow time for more requests to accumulate while getting the database
 	const startWait = performance.now();
 	const db = await getDatabase();
-	const start = performance.now();
+	const startTransaction = performance.now();
+	const duration = startTransaction - startWait;
 	console.timeStamp(
 		`[wait] ${requestedMode} ${Array.from(requestedObjectStores)}`,
 		startWait,
-		start,
+		startTransaction,
 		'IDB Transactions',
 		'Orange Twist',
-		requestedMode === 'readonly' ? 'primary-light' : 'secondary-light'
+		duration > 16
+			? 'error'
+			: requestedMode === 'readonly'
+				? 'primary-light'
+				: 'secondary-light'
 	);
 	const transaction = db.transaction(
 		Array.from(requestedObjectStores),
@@ -52,7 +57,7 @@ export async function requestTransaction(
 	transaction.addEventListener('complete', () => {
 		console.timeStamp(
 			`${transaction.mode} ${Array.from(transaction.objectStoreNames)}`,
-			start,
+			startTransaction,
 			undefined,
 			'IDB Transactions',
 			'Orange Twist',
@@ -62,7 +67,7 @@ export async function requestTransaction(
 	transaction.addEventListener('abort', () => {
 		console.timeStamp(
 			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
-			start,
+			startTransaction,
 			undefined,
 			'IDB Transactions',
 			'Orange Twist',
@@ -72,7 +77,7 @@ export async function requestTransaction(
 	transaction.addEventListener('error', () => {
 		console.timeStamp(
 			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
-			start,
+			startTransaction,
 			undefined,
 			'IDB Transactions',
 			'Orange Twist',
