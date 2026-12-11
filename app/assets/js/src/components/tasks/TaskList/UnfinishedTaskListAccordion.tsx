@@ -17,11 +17,11 @@ import { UnfinishedTaskList } from './UnfinishedTaskList';
 export function UnfinishedTaskListAccordion(): JSX.Element {
 	const accordionRef = useRef<HTMLDivElement>(null);
 
-	const [intersected, setIntersected] = useState(false);
+	const [open, setOpen] = useState(false);
 
 	// Use an IntersectionObserver to automatically expand the accordion once it comes into view, but not within the very first moments of loading when it may still be in view
 	useEffect(() => {
-		if (intersected) {
+		if (open) {
 			return;
 		}
 
@@ -33,40 +33,23 @@ export function UnfinishedTaskListAccordion(): JSX.Element {
 		const controller = new AbortController();
 		const { signal } = controller;
 
-		const observer = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						setIntersected(true);
-					}
-				}
-			},
-			{
-				rootMargin: '100px 0px',
-			},
-		);
-
-		function observeAccordion(accordion: HTMLElement) {
+		function openAccordionWhenIdle(accordion: HTMLElement) {
 			requestAsyncCallback((deadline) => {
 				if (
 					!deadline.didTimeout &&
 					deadline.timeRemaining() < 16.7
 				) {
-					observeAccordion(accordion);
+					openAccordionWhenIdle(accordion);
 					return;
 				}
 
-				observer.observe(accordion);
-				signal.addEventListener(
-					'abort',
-					() => observer.disconnect(),
-				);
+				setOpen(true);
 			}, { signal });
 		}
-		observeAccordion(accordion);
+		openAccordionWhenIdle(accordion);
 
 		return () => controller.abort();
-	}, [intersected]);
+	}, [open]);
 
 	return <div ref={accordionRef}>
 		<Accordion
@@ -74,7 +57,7 @@ export function UnfinishedTaskListAccordion(): JSX.Element {
 			summary={
 				<h2 class="orange-twist__title">Tasks</h2>
 			}
-			open={intersected}
+			open={open}
 		>
 			<UnfinishedTaskList />
 		</Accordion>
