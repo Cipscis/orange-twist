@@ -40,28 +40,29 @@ export function useSettableStatusForTask(taskId: number): UseSettableLiveDataRes
 				}]);
 			},
 			observeState(getData, state, signal) {
-				const changeEntity = {
+				const dayTaskChangeEntity = {
 					type: ChangeEntityType.DAY_TASK,
 				};
 
 				if (state.type === AsyncActionStateType.SUCCESS) {
 					addChangeListener(
 						ChangeType.ADD,
-						changeEntity,
+						dayTaskChangeEntity,
 						() => getData(),
 						{ signal },
 					);
 
+					// Only care about status changes for existing day tasks
 					addChangeListener(
-						ChangeType.CHANGE,
-						changeEntity,
+						`${ChangeType.CHANGE}/status`,
+						dayTaskChangeEntity,
 						() => getData(),
 						{ signal },
 					);
 
 					addChangeListener(
 						ChangeType.DELETE,
-						changeEntity,
+						dayTaskChangeEntity,
 						() => getData(),
 						{ signal },
 					);

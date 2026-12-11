@@ -35,7 +35,7 @@ export function useDayTaskIdsForTask(taskId: number): AsyncActionState<readonly 
 					if (state.type === AsyncActionStateType.SUCCESS) {
 						for (const id of state.data) {
 							addChangeListener(
-								ChangeType.CHANGE,
+								`${ChangeType.CHANGE}/sortIndex`,
 								{ type: ChangeEntityType.DAY_TASK, id },
 								() => getData(),
 								{ signal },

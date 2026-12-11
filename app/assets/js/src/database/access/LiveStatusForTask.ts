@@ -36,7 +36,7 @@ export class LiveStatusForTask extends LiveData<Status> {
 				// Don't need to watch for status changes as they never change
 
 					// TODO: Only care about day tasks for this task
-					const changeEntity = {
+					const dayTaskChangeEntity = {
 						type: ChangeEntityType.DAY_TASK,
 					};
 
@@ -45,21 +45,22 @@ export class LiveStatusForTask extends LiveData<Status> {
 					if (state.type === AsyncActionStateType.SUCCESS) {
 						addChangeListener(
 							ChangeType.ADD,
-							changeEntity,
+							dayTaskChangeEntity,
 							getData,
 							{ signal },
 						);
 
+						// Only care about status changes to day tasks
 						addChangeListener(
-							ChangeType.CHANGE,
-							changeEntity,
+							`${ChangeType.CHANGE}/status`,
+							dayTaskChangeEntity,
 							getData,
 							{ signal },
 						);
 
 						addChangeListener(
 							ChangeType.DELETE,
-							changeEntity,
+							dayTaskChangeEntity,
 							getData,
 							{ signal },
 						);
