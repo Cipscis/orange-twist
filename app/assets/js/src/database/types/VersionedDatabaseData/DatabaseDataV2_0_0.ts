@@ -79,14 +79,10 @@ const templateSchema = z.intersection(
 	}),
 );
 
-const imageSchema = z.intersection(
-	z.readonly(
-		z.object({
-			id: z.number(),
-			hash: z.string(),
-		}),
-	),
+const imageSchema = z.readonly(
 	z.object({
+		id: z.number(),
+		hash: z.string(),
 		file: z.instanceof(Blob),
 	}),
 );
