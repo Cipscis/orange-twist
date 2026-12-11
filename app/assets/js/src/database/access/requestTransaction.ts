@@ -34,11 +34,51 @@ export async function requestTransaction(
 	transactionPromise = promise;
 
 	// Allow time for more requests to accumulate while getting the database
+	const startWait = performance.now();
 	const db = await getDatabase();
+	const start = performance.now();
+	console.timeStamp(
+		`[wait] ${requestedMode} ${Array.from(requestedObjectStores)}`,
+		startWait,
+		start,
+		'IDB Transactions',
+		'Orange Twist',
+		requestedMode === 'readonly' ? 'primary-light' : 'secondary-light'
+	);
 	const transaction = db.transaction(
 		Array.from(requestedObjectStores),
 		requestedMode,
 	);
+	transaction.addEventListener('complete', () => {
+		console.timeStamp(
+			`${transaction.mode} ${Array.from(transaction.objectStoreNames)}`,
+			start,
+			undefined,
+			'IDB Transactions',
+			'Orange Twist',
+			transaction.mode === 'readonly' ? 'primary' : 'secondary',
+		);
+	});
+	transaction.addEventListener('abort', () => {
+		console.timeStamp(
+			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
+			start,
+			undefined,
+			'IDB Transactions',
+			'Orange Twist',
+			'error',
+		);
+	});
+	transaction.addEventListener('error', () => {
+		console.timeStamp(
+			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
+			start,
+			undefined,
+			'IDB Transactions',
+			'Orange Twist',
+			'error',
+		);
+	});
 
 	// Clean up requested information
 	transactionPromise = null;
