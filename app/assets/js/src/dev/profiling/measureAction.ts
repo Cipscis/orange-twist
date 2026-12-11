@@ -7,10 +7,6 @@ export function measureAction<T, A extends unknown[]>(
 	name: string,
 	action: Pick<AsyncAction<T, A>, 'addEventListener'>,
 ): void {
-	if (!__IS_DEV__) {
-		return;
-	}
-
 	let start: DOMHighResTimeStamp;
 	action.addEventListener('loadstart', () => {
 		start = performance.now();

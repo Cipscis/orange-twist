@@ -72,9 +72,7 @@ export function useSettableTask(taskId: number): UseSettableLiveDataResult<Task>
 			},
 		});
 
-		if (__IS_DEV__) {
-			measureAction(`task ${taskId}`, settableTask.getter);
-		}
+		measureAction(`task ${taskId}`, settableTask.getter);
 
 		settableTask.observe();
 		return settableTask;

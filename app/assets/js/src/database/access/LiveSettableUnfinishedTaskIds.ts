@@ -57,8 +57,6 @@ export class LiveSettableUnfinishedTaskIds extends SettableLiveData<readonly num
 			},
 		});
 
-		if (__IS_DEV__) {
-			measureAction('unfinished task IDs', this.getter);
-		}
+		measureAction('unfinished task IDs', this.getter);
 	}
 }

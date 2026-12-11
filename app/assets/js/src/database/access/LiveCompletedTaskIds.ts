@@ -49,8 +49,6 @@ export class LiveCompletedTaskIds extends LiveData<readonly number[]> {
 			}
 		);
 
-		if (__IS_DEV__) {
-			measureAction('completed task IDs', this);
-		}
+		measureAction('completed task IDs', this);
 	}
 }

@@ -28,9 +28,7 @@ export function useStatus(statusId: number): AsyncActionState<Status> {
 			// No need to re-fetch status data, because it never changes
 		);
 
-		if (__IS_DEV__) {
-			measureAction(`status ${statusId}`, liveStatus);
-		}
+		measureAction(`status ${statusId}`, liveStatus);
 
 		liveStatus.observe();
 		return liveStatus;
