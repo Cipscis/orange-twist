@@ -20,7 +20,7 @@ export class DerivedEventTarget extends EventTarget {
 	}
 
 	/**
-	 * Retrieves the root name for a derived event. If a non-derived event is passed, returns `null`.
+	 * Retrieves the root name for a derived event name. If a non-derived event name is passed, returns `null`.
 	 */
 	static getDerivedEventRootName(type: string): string | null {
 		const derivedEventNameMatch = type.match(/(^.+?)\/.+/);
@@ -46,7 +46,7 @@ export class DerivedEventTarget extends EventTarget {
 	}
 
 	#dispatchRootEventToDerivedListeners(event: Event): boolean {
-		// If this is a root event, fire listeners for the derived event
+		// If this is a root event, fire listeners for any derived events using this root that have had listeners added
 		const derivedEventNames = this.#derivedEventNames.get(event.type);
 		if (!derivedEventNames) {
 			return true;
