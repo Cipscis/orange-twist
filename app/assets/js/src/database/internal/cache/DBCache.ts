@@ -20,8 +20,14 @@ export class DBCache<T extends keyof DatabaseData> {
 	#objectStore: keyof DatabaseData;
 
 	#results: Map<number, ImmutableDatabaseEntity<T>>;
-	#requests: Map<number, IDBRequest<ImmutableDatabaseEntity<T>>>;
-	#lastRequest: IDBRequest<ImmutableDatabaseEntity<T>> | null;
+	#requests: Map<number, IDBRequest<
+		| ImmutableDatabaseEntity<T>
+		| undefined
+	>>;
+	#lastRequest: IDBRequest<
+		| ImmutableDatabaseEntity<T>
+		| undefined
+	> | null;
 
 	constructor(options: DBCacheOptions<T>) {
 		this.#objectStore = options.objectStore;
@@ -36,17 +42,22 @@ export class DBCache<T extends keyof DatabaseData> {
 	 *
 	 * This method will reuse prior results if possible. If other ongoing requests exist, these will also be reused. If neither of these exist, only then will a new request be placed.
 	 */
-	async get(ids: readonly number[], transaction: IDBTransaction): Promise<ImmutableDatabaseEntity<T>[]> {
-		const resultRequests = ids.map((id) => {
+	async getCached(ids: Iterable<number>, transaction: IDBTransaction): Promise<(
+		| ImmutableDatabaseEntity<T>
+		| undefined
+	)[]> {
+		const resultRequests = Array.from(ids).map((id) => {
 			if (this.#results.has(id)) {
 				return this.#results.get(id)!;
 			} else if (this.#requests.has(id)) {
 				return [id, this.#requests.get(id)!] as const;
 			} else {
-				const objectStore = transaction.objectStore(this.#objectStore);
-				const request = objectStore.get(id) as IDBRequest<ImmutableDatabaseEntity<T>>;
-				this.#requests.set(id, request);
-				this.#lastRequest = request;
+				const request = this.get([id], transaction
+					// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
+				) as unknown as IDBRequest<
+					| ImmutableDatabaseEntity<T>
+					| undefined
+				>;
 				return [id, request] as const;
 			}
 		});
@@ -59,7 +70,9 @@ export class DBCache<T extends keyof DatabaseData> {
 			if ('0' in request) {
 				const [id, { result }] = request;
 				this.#requests.delete(id);
-				this.#results.set(id, result);
+				if (typeof result !== 'undefined') {
+					this.#results.set(id, result);
+				}
 				return result;
 			}
 
@@ -67,5 +80,43 @@ export class DBCache<T extends keyof DatabaseData> {
 		});
 
 		return results;
+	}
+
+	/**
+	 * Retrieve one or more entities based on specified IDs, using a given transaction with appropriate access if no cached result can be used.
+	 *
+	 * This method always place prior requests, and will reuse their results or even ongoing requests in later requests using {@linkcode DBCache.getCached}.
+	 */
+	get(
+		ids: Iterable<number>,
+		transaction: IDBTransaction
+	): IDBRequest<
+		| DatabaseData[T][number]
+		| undefined
+	>[] {
+		const requests = Array.from(ids).map((id) => {
+			const objectStore = transaction.objectStore(this.#objectStore);
+			// This type assertion is safe because of other controls over what gets put into the database
+			const request = objectStore.get(id) as IDBRequest<
+				| DatabaseData[T][number]
+				| undefined
+			>;
+			this.#requests.set(
+				id,
+				// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
+				request as unknown as IDBRequest<
+					| ImmutableDatabaseEntity<T>
+					| undefined
+				>,
+			);
+			// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
+			this.#lastRequest = request as unknown as IDBRequest<
+				| ImmutableDatabaseEntity<T>
+				| undefined
+			>;
+			return request;
+		});
+
+		return requests;
 	}
 }
