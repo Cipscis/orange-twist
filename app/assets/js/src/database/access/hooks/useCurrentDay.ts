@@ -47,9 +47,7 @@ export function useCurrentDay(): AsyncActionState<Day> {
 			}
 		);
 
-		if (__IS_DEV__) {
-			measureAction('current day', liveCurrentDay);
-		}
+		measureAction('current day', liveCurrentDay);
 
 		liveCurrentDay.observe();
 		return liveCurrentDay;

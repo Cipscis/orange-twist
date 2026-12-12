@@ -57,8 +57,6 @@ export class LiveTask extends LiveData<Task> {
 			},
 		);
 
-		if (__IS_DEV__) {
-			measureAction(`task ${taskId}`, this);
-		}
+		measureAction(`task ${taskId}`, this);
 	}
 }

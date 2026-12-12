@@ -65,8 +65,6 @@ export class SettableLiveTemplate extends SettableLiveData<Template> {
 			},
 		});
 
-		if (__IS_DEV__) {
-			measureAction(`template ${templateId}`, this.getter);
-		}
+		measureAction(`template ${templateId}`, this.getter);
 	}
 }

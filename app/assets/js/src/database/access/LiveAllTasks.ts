@@ -30,8 +30,6 @@ export class LiveAllTasks extends LiveData<readonly Task[]> {
 			}
 		);
 
-		if (__IS_DEV__) {
-			measureAction('all tasks', this);
-		}
+		measureAction('all tasks', this);
 	}
 }

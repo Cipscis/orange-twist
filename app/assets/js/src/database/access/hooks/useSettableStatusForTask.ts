@@ -70,9 +70,7 @@ export function useSettableStatusForTask(taskId: number): UseSettableLiveDataRes
 			},
 		});
 
-		if (__IS_DEV__) {
-			measureAction(`status for task ${taskId}`, settableStatusForTask.getter);
-		}
+		measureAction(`status for task ${taskId}`, settableStatusForTask.getter);
 
 		settableStatusForTask.observe();
 		return settableStatusForTask;
