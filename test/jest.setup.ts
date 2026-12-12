@@ -144,6 +144,7 @@ beforeAll(() => {
 // Define global constants usually replaced using esbuild's "define" option
 Object.assign(global, {
 	__VERSION__: `${packageJson.version}-test`,
+	__VERSION_LINK__: 'https://www.example.com',
 	__IS_DEV__: false,
 	__IS_NEXT__: false,
 });
