@@ -1,8 +1,18 @@
-import { getIdbRequestPromise } from 'utils';
+import {
+	getIdbRequestPromise,
+	type ExpandType,
+	type ImmutableKeys,
+} from 'utils';
 
 import { IndexName, ObjectStoreName } from '../metadata';
 import type { Day, DayTask } from '../types';
 import { sortDaysChronologically } from '../utils';
+
+type ImmutableDayParts = ExpandType<Pick<Day, ImmutableKeys<Day>>>;
+
+const dayCache = new Map<number, ImmutableDayParts>();
+const requestsCache = new Map<number, IDBRequest<ImmutableDayParts>>();
+let lastDayRequest: IDBRequest<ImmutableDayParts> | null = null;
 
 /**
  * Takes an existing {@linkcode IDBTransaction} and adds a request to get all day tasks for a specified task.
@@ -32,17 +42,43 @@ export async function getDayTasksForTaskInternal(
 		return dayTasks;
 	}
 
-	// Get the day information for each day task so it can be used to sort them
-	const dayRequests = dayTasks.map(
-		// This type assertion is safe because of other controls around what can be inserted into the database
-		({ day }) => dayOS.get(day) as IDBRequest<Day>
-	);
-	// Just wait for the last request to save effort on function overhead
-	await getIdbRequestPromise(
-		// This non-null assertion is safe because we already ensured there are at least two day task results
-		dayRequests.at(-1)!
-	);
-	const days = dayRequests.map(({ result }) => result);
+	const days = await (async () => {
+		// Get the day information for each day task so it can be used to sort them
+		const dayRequests = dayTasks.map(
+			// This type assertion is safe because of other controls around what can be inserted into the database
+			({ day }) => {
+				if (dayCache.has(day)) {
+					return dayCache.get(day)!;
+				} else if (requestsCache.has(day)) {
+					return requestsCache.get(day)!;
+				}
+
+				const request = dayOS.get(day) as IDBRequest<ImmutableDayParts>;
+				requestsCache.set(day, request);
+				lastDayRequest = request;
+				return request;
+			}
+		);
+
+		// Just wait for the last request to save effort on function overhead
+		if (lastDayRequest) {
+			await getIdbRequestPromise(lastDayRequest);
+		}
+
+		// Read any newly requested days from requests, and update caches as a side effect
+		const days = dayRequests.map((request) => {
+			if (!(request instanceof IDBRequest)) {
+				return request;
+			}
+
+			const day = request.result;
+			dayCache.set(day.id, day);
+			requestsCache.delete(day.id);
+			return day;
+		});
+
+		return days;
+	})();
 
 	// Sort days chronologically, then apply that sorting to the day tasks by looking up which one has which day
 	const sortedDays = days.toSorted(sortDaysChronologically);
