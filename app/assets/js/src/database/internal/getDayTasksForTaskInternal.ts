@@ -34,7 +34,7 @@ export async function getDayTasksForTaskInternal(
 	}
 
 	const daysToGet = dayTasks.map(({ day }) => day);
-	const days = await dayCache.get(daysToGet, transaction);
+	const days = (await dayCache.getCached(daysToGet, transaction)).filter(Boolean);
 
 	// Sort days chronologically, then apply that sorting to the day tasks by looking up which one has which day
 	const sortedDays = days.toSorted(sortDaysChronologically);

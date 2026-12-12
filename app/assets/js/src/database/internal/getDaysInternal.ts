@@ -2,6 +2,7 @@ import { getIdbRequestPromise } from 'utils';
 
 import { ObjectStoreName } from '../metadata';
 import type { Day } from '../types';
+import { dayCache } from './cache';
 
 /**
  * Takes an existing {@linkcode IDBTransaction} and adds a request to get a list of days based on a provided list of IDs.
@@ -17,14 +18,7 @@ export async function getDaysInternal(
 ): Promise<
 	(Day | null)[]
 > {
-	const dayOS = transaction.objectStore(ObjectStoreName.DAY);
-
-	const requests: IDBRequest<Day | undefined>[] = [];
-	for (const id of ids) {
-		// This type assertion is safe because of other controls around what can be inserted into the database
-		const request = dayOS.get(id) as IDBRequest<Day | undefined>;
-		requests.push(request);
-	}
+	const requests = dayCache.get(ids, transaction);
 
 	// Just wait for the last request to fulfill to save on function overhead
 	const lastRequest = requests.at(-1);
