@@ -74,16 +74,6 @@ export async function requestTransaction(
 			'error',
 		);
 	});
-	transaction.addEventListener('error', () => {
-		console.timeStamp(
-			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
-			startTransaction,
-			undefined,
-			'IDB Transactions',
-			'Orange Twist',
-			'error',
-		);
-	});
 
 	// Clean up requested information
 	transactionPromise = null;
