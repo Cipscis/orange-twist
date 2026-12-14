@@ -94,8 +94,14 @@ export class DBCache<T extends keyof DatabaseData> {
 		| DatabaseData[T][number]
 		| undefined
 	>[] {
-		const requests = Array.from(ids).map((id) => {
-			const objectStore = transaction.objectStore(this.#objectStore);
+		const objectStore = transaction.objectStore(this.#objectStore);
+
+		// Collect all requests, cache and that don't already have known results, and keep track of the last request made
+		const requests: IDBRequest<
+			| DatabaseData[T][number]
+			| undefined
+		>[] = [];
+		for (const id of ids) {
 			// This type assertion is safe because of other controls over what gets put into the database
 			const request = objectStore.get(id) as IDBRequest<
 				| DatabaseData[T][number]
@@ -116,8 +122,8 @@ export class DBCache<T extends keyof DatabaseData> {
 				| ImmutableDatabaseEntity<T>
 				| undefined
 			>;
-			return request;
-		});
+			requests.push(request);
+		}
 
 		return requests;
 	}
