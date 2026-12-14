@@ -5,6 +5,10 @@ let transactionPromise: null | Promise<IDBTransaction> = null;
 let requestedMode: IDBTransactionMode = 'readonly';
 const requestedObjectStores = new Set<ObjectStoreName>();
 
+let activeTransactionCount = 0;
+let transactionGroupTotal = 0;
+let transactionGroupStart: DOMHighResTimeStamp;
+
 /**
  * Registers interest for a database transaction with write access to a set of object stores.
  *
@@ -54,7 +58,15 @@ export async function requestTransaction(
 		Array.from(requestedObjectStores),
 		requestedMode,
 	);
+	activeTransactionCount += 1;
+	transactionGroupTotal += 1;
+	if (activeTransactionCount === 1) {
+		transactionGroupStart = startWait;
+	}
 	transaction.addEventListener('complete', () => {
+		activeTransactionCount -= 1;
+		tryTrackTransactionGroupEnd();
+		tryTrackPageLoad();
 		console.timeStamp(
 			`${transaction.mode} ${Array.from(transaction.objectStoreNames)}`,
 			startTransaction,
@@ -65,6 +77,8 @@ export async function requestTransaction(
 		);
 	});
 	transaction.addEventListener('abort', () => {
+		activeTransactionCount -= 1;
+		tryTrackTransactionGroupEnd();
 		console.timeStamp(
 			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
 			startTransaction,
@@ -83,4 +97,45 @@ export async function requestTransaction(
 	resolve(transaction);
 
 	return promise;
+}
+
+let loaded = false;
+let trackPageLoadController: AbortController;
+/**
+ * Queue up tracking the initial page load, but only track it if no more database transactions begin after a set timeframe.
+ */
+function tryTrackPageLoad() {
+	if (loaded) {
+		return;
+	}
+
+	if (trackPageLoadController) {
+		trackPageLoadController.abort();
+	}
+	trackPageLoadController = new AbortController();
+	const { signal } = trackPageLoadController;
+
+	const now = performance.now();
+	const timeout = setTimeout(() => {
+		performance.mark('Page load database transactions complete', { startTime: now });
+		loaded = true;
+	}, 500);
+	signal.addEventListener('abort', () => clearTimeout(timeout));
+}
+
+/**
+ * If a transaction group has finished, track its duration to the dev tools.
+ */
+function tryTrackTransactionGroupEnd() {
+	if (activeTransactionCount !== 0) {
+		return;
+	}
+	console.timeStamp(
+		`Transaction group (${transactionGroupTotal})`,
+		transactionGroupStart,
+		undefined,
+		'IDB Transaction Groups',
+		'Orange Twist',
+	);
+	transactionGroupTotal = 0;
 }
