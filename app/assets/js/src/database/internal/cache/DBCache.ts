@@ -14,7 +14,7 @@ type ImmutableDatabaseEntity<T extends keyof DatabaseData> = Pick<
 /**
  * Constructs a cache of the immutable parts of a database entity, allowing for requests for one or more item of this type to make use of cached results.
  *
- * This is useful for immutable data that needs to be requested several times, for example date information for `Day` entities or a day task's day.
+ * This is useful for immutable data that needs to be requested several times, for example date information for `Day` entities, or a day task's day.
  */
 export class DBCache<T extends keyof DatabaseData> {
 	#objectStore: keyof DatabaseData;
@@ -48,12 +48,17 @@ export class DBCache<T extends keyof DatabaseData> {
 	)[]> {
 		const resultRequests = Array.from(ids).map((id) => {
 			if (this.#results.has(id)) {
+				// Hot path: read result directly from cache
+				// This non-null assertion is safe because we just checked the map has this entry
 				return this.#results.get(id)!;
 			} else if (this.#requests.has(id)) {
+				// Warm path: reuse ongoing request from cache
+				// This non-null assertion is safe because we just checked the map has this entry
 				return [id, this.#requests.get(id)!] as const;
 			} else {
+				// Cold path: make a fresh request
 				const request = (this.get([id], transaction
-					// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
+					// This type assertion is safe because it is strictly narrowing
 				) as IDBRequest<
 					| ImmutableDatabaseEntity<T>
 					| undefined
@@ -62,30 +67,35 @@ export class DBCache<T extends keyof DatabaseData> {
 			}
 		});
 
+		// If we used any in-flight requests, from either the warm or cold paths, we must wait for them to resolve before reading the results
 		if (this.#lastRequest) {
 			await getIdbRequestPromise(this.#lastRequest);
 		}
 
 		const results = resultRequests.map((request) => {
-			if ('0' in request) {
-				const [id, { result }] = request;
-				this.#requests.delete(id);
-				if (typeof result !== 'undefined') {
-					this.#results.set(id, result);
-				}
-				return result;
+			// If the hot path could be used, we stored the result directly
+			if (!('0' in request)) {
+				return request;
 			}
 
-			return request;
+			// If the hot path couldn't be used, we stored a tuple of the ID and the IDBRequest
+			const [id, { result }] = request;
+			this.#requests.delete(id);
+			if (typeof result !== 'undefined') {
+				this.#results.set(id, result);
+			}
+			return result;
 		});
 
 		return results;
 	}
 
 	/**
-	 * Retrieve one or more entities based on specified IDs, using a given transaction with appropriate access if no cached result can be used.
+	 * Retrieve one or more entities based on specified IDs, using a given transaction with appropriate access.
 	 *
-	 * This method always place prior requests, and will reuse their results or even ongoing requests in later requests using {@linkcode DBCache.getCached}.
+	 * This method makes new requests and caches them, allowing {@linkcode DBCache.getCached} to reuse their results or even ongoing requests.
+	 *
+	 * Because it provides fresh results each time, mutable parts of the database entry are still available.
 	 */
 	get(
 		ids: Iterable<number>,
@@ -96,7 +106,7 @@ export class DBCache<T extends keyof DatabaseData> {
 	>[] {
 		const objectStore = transaction.objectStore(this.#objectStore);
 
-		// Collect all requests, cache and that don't already have known results, and keep track of the last request made
+		// Collect all requests, cache any that don't already have known results, and keep track of the last request made
 		const requests: IDBRequest<
 			| DatabaseData[T][number]
 			| undefined
@@ -110,7 +120,7 @@ export class DBCache<T extends keyof DatabaseData> {
 			if (!this.#results.has(id)) {
 				this.#requests.set(
 					id,
-					// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
+					// This type assertion is safe because it is strictly narrowing
 					request as IDBRequest<
 						| ImmutableDatabaseEntity<T>
 						| undefined
@@ -122,7 +132,7 @@ export class DBCache<T extends keyof DatabaseData> {
 					this.#results.set(id, request.result!);
 				});
 			}
-			// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
+			// This type assertion is safe because it is strictly narrowing
 			this.#lastRequest = request as IDBRequest<
 				| ImmutableDatabaseEntity<T>
 				| undefined
