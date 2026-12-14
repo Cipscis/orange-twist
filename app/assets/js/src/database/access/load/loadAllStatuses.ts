@@ -3,7 +3,7 @@ import * as ui from 'ui';
 import type { Status } from '../../types';
 
 import { ObjectStoreName } from '../../metadata';
-import { getAllStatusesInternal } from '../../internal';
+import { getAllStatusesInternal, statusCache } from '../../internal';
 
 import { requestTransaction } from '../requestTransaction';
 
@@ -29,6 +29,14 @@ export async function loadAllStatuses(): Promise<Status[]> {
 			duration: null,
 			dismissible: true,
 		});
+	});
+
+	promise.then((statuses) => {
+		for (const status of statuses) {
+			if (!statusCache.has(status.id)) {
+				statusCache.set(status.id, Promise.resolve(status));
+			}
+		}
 	});
 
 	return promise;
