@@ -52,12 +52,12 @@ export class DBCache<T extends keyof DatabaseData> {
 			} else if (this.#requests.has(id)) {
 				return [id, this.#requests.get(id)!] as const;
 			} else {
-				const request = this.get([id], transaction
+				const request = (this.get([id], transaction
 					// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
-				) as unknown as IDBRequest<
+				) as IDBRequest<
 					| ImmutableDatabaseEntity<T>
 					| undefined
-				>;
+				>[])[0];
 				return [id, request] as const;
 			}
 		});
@@ -111,14 +111,14 @@ export class DBCache<T extends keyof DatabaseData> {
 				this.#requests.set(
 					id,
 					// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
-					request as unknown as IDBRequest<
+					request as IDBRequest<
 						| ImmutableDatabaseEntity<T>
 						| undefined
 					>,
 				);
 			}
 			// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
-			this.#lastRequest = request as unknown as IDBRequest<
+			this.#lastRequest = request as IDBRequest<
 				| ImmutableDatabaseEntity<T>
 				| undefined
 			>;

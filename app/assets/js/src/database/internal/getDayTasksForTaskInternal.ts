@@ -34,13 +34,10 @@ export async function getDayTasksForTaskInternal(
 	}
 
 	const daysToGet = dayTasks.map(({ day }) => day);
-	const days = await dayCache.getCached(daysToGet, transaction);
+	const days = (await dayCache.getCached(daysToGet, transaction)).filter(Boolean);
 
 	// Sort days chronologically, then apply that sorting to the day tasks by looking up which one has which day
-	const sortedDays = (
-		// This type assertion is safe because we only asked for days already referenced in the database, therefore we can be confident they were found
-		days as (typeof days[number] & {})[]
-	).toSorted(sortDaysChronologically);
+	const sortedDays = days.toSorted(sortDaysChronologically);
 	const sortedDayTasks = sortedDays.map(
 		// This non-null assertion is safe because we looked up the days from the day tasks, so a day task for each day must exist
 		({ id: dayId }) => dayTasks.find(({ day }) => day === dayId)!
