@@ -116,6 +116,11 @@ export class DBCache<T extends keyof DatabaseData> {
 						| undefined
 					>,
 				);
+				// Upgrade the cache from a request to a result when it succeeds
+				request.addEventListener('success', () => {
+					this.#requests.delete(id);
+					this.#results.set(id, request.result!);
+				});
 			}
 			// This type assertion is safe because it is strictly narrowing, TypeScript just can't see that
 			this.#lastRequest = request as IDBRequest<
