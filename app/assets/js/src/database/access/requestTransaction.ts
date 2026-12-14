@@ -1,3 +1,4 @@
+import { queueMacrotask } from 'utils/queueMacrotask';
 import type { ObjectStoreName } from '../metadata';
 import { getDatabase } from '../utils';
 
@@ -115,11 +116,16 @@ function tryTrackPageLoad() {
 	trackPageLoadController = new AbortController();
 	const { signal } = trackPageLoadController;
 
-	const now = performance.now();
+	const dbLoadComplete = performance.now();
+	let paintComplete: DOMHighResTimeStamp;
+	requestAnimationFrame(() => queueMacrotask(() => {
+		paintComplete = performance.now();
+	}));
 	const timeout = setTimeout(() => {
-		performance.mark('Page load database transactions complete', { startTime: now });
+		performance.mark('Page load database transactions complete', { startTime: dbLoadComplete });
+		performance.mark('Page load complete', { startTime: paintComplete });
 		loaded = true;
-	}, 500);
+	}, 100);
 	signal.addEventListener('abort', () => clearTimeout(timeout));
 }
 
