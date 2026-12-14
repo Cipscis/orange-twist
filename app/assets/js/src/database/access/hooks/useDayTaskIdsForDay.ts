@@ -53,9 +53,7 @@ export function useDayTaskIdsForDay(dayId: number): AsyncActionState<readonly nu
 			}
 		);
 
-		if (__IS_DEV__) {
-			measureAction(`day task IDs for day ${dayId}`, liveDayTaskIds);
-		}
+		measureAction(`day task IDs for day ${dayId}`, liveDayTaskIds);
 
 		liveDayTaskIds.observe();
 		return liveDayTaskIds;

@@ -1,8 +1,10 @@
 import { getIdbRequestPromise } from 'utils';
 
 import { IndexName, ObjectStoreName } from '../metadata';
-import type { Day, DayTask } from '../types';
+import type { DayTask } from '../types';
 import { sortDaysChronologically } from '../utils';
+
+import { dayCache } from './cache';
 
 /**
  * Takes an existing {@linkcode IDBTransaction} and adds a request to get all day tasks for a specified task.
@@ -18,7 +20,6 @@ export async function getDayTasksForTaskInternal(
 ): Promise<
 	DayTask[]
 > {
-	const dayOS = transaction.objectStore(ObjectStoreName.DAY);
 	const dayTaskOS = transaction.objectStore(ObjectStoreName.DAY_TASK);
 	const dayTaskByTask = dayTaskOS.index(IndexName.DAY_TASK_TASK);
 
@@ -32,17 +33,8 @@ export async function getDayTasksForTaskInternal(
 		return dayTasks;
 	}
 
-	// Get the day information for each day task so it can be used to sort them
-	const dayRequests = dayTasks.map(
-		// This type assertion is safe because of other controls around what can be inserted into the database
-		({ day }) => dayOS.get(day) as IDBRequest<Day>
-	);
-	// Just wait for the last request to save effort on function overhead
-	await getIdbRequestPromise(
-		// This non-null assertion is safe because we already ensured there are at least two day task results
-		dayRequests.at(-1)!
-	);
-	const days = dayRequests.map(({ result }) => result);
+	const daysToGet = dayTasks.map(({ day }) => day);
+	const days = (await dayCache.getCached(daysToGet, transaction)).filter(Boolean);
 
 	// Sort days chronologically, then apply that sorting to the day tasks by looking up which one has which day
 	const sortedDays = days.toSorted(sortDaysChronologically);

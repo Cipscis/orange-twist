@@ -69,9 +69,7 @@ export function useSettableDayTaskIdsForDay(dayId: number): UseSettableLiveDataR
 			},
 		});
 
-		if (__IS_DEV__) {
-			measureAction(`day task IDs for day ${dayId}`, liveDayTaskIds.getter);
-		}
+		measureAction(`day task IDs for day ${dayId}`, liveDayTaskIds.getter);
 
 		liveDayTaskIds.observe();
 		return liveDayTaskIds;

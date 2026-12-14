@@ -71,9 +71,7 @@ export function useCurrentDayTaskForTask(taskId: number): AsyncActionState<DayTa
 			}
 		);
 
-		if (__IS_DEV__) {
-			measureAction(`current day task for task ${taskId}`, liveCurrentDayTaskForTask);
-		}
+		measureAction(`current day task for task ${taskId}`, liveCurrentDayTaskForTask);
 
 		liveCurrentDayTaskForTask.observe();
 		return liveCurrentDayTaskForTask;

@@ -7,17 +7,42 @@ export function measureAction<T, A extends unknown[]>(
 	name: string,
 	action: Pick<AsyncAction<T, A>, 'addEventListener'>,
 ): void {
-	if (!__IS_DEV__) {
-		return;
-	}
-
-	const id = Math.random().toString(16).substring(2, 10);
-
+	let start: DOMHighResTimeStamp;
 	action.addEventListener('loadstart', () => {
-		performance.mark(`load ${name} start ${id}`);
+		start = performance.now();
 	});
-	action.addEventListener('loadend', () => {
-		performance.mark(`load ${name} end ${id}`);
-		performance.measure(`load ${name}`, `load ${name} start ${id}`, `load ${name} end ${id}`);
+	action.addEventListener('load', () => {
+		const end = performance.now();
+		const duration = end - start;
+		const slowThreshold = 50;
+		const colour = duration >= slowThreshold ? 'secondary' : 'primary';
+		console.timeStamp(
+			`load ${name}`,
+			start,
+			end,
+			'AsyncAction',
+			'Orange Twist',
+			colour,
+		);
+	});
+	action.addEventListener('abort', () => {
+		console.timeStamp(
+			`load ${name} (abort)`,
+			start,
+			undefined,
+			'AsyncAction',
+			'Orange Twist',
+			'secondary',
+		);
+	});
+	action.addEventListener('error', () => {
+		console.timeStamp(
+			`load ${name} (error)`,
+			start,
+			undefined,
+			'AsyncAction',
+			'Orange Twist',
+			'error',
+		);
 	});
 }

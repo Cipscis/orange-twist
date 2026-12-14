@@ -62,9 +62,7 @@ export function useDay(dayId: number): AsyncActionState<Day> {
 			}
 		);
 
-		if (__IS_DEV__) {
-			measureAction(`day ${dayId}`, liveDay);
-		}
+		measureAction(`day ${dayId}`, liveDay);
 
 		liveDay.observe();
 		return liveDay;

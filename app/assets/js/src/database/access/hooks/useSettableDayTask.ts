@@ -72,9 +72,7 @@ export function useSettableDayTask(dayTaskId: number): UseSettableLiveDataResult
 			},
 		});
 
-		if (__IS_DEV__) {
-			measureAction(`day task ${dayTaskId}`, settableDayTask.getter);
-		}
+		measureAction(`day task ${dayTaskId}`, settableDayTask.getter);
 
 		settableDayTask.observe();
 		return settableDayTask;

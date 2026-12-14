@@ -47,9 +47,7 @@ export function useAllDayIds(): AsyncActionState<readonly number[]> {
 			}
 		);
 
-		if (__IS_DEV__) {
-			measureAction('all day IDs', liveAllDayIds);
-		}
+		measureAction('all day IDs', liveAllDayIds);
 
 		liveAllDayIds.observe();
 		return liveAllDayIds;

@@ -59,8 +59,6 @@ export class SettableAllTemplateIds extends SettableLiveData<readonly number[]> 
 			},
 		});
 
-		if (__IS_DEV__) {
-			measureAction('all template IDs', this.getter);
-		}
+		measureAction('all template IDs', this.getter);
 	}
 }

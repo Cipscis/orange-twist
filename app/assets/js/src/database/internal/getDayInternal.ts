@@ -2,6 +2,7 @@ import { getIdbRequestPromise } from 'utils';
 
 import { ObjectStoreName } from '../metadata';
 import type { Day } from '../types';
+import { dayCache } from './cache';
 
 /**
  * Takes an existing {@linkcode IDBTransaction} and adds a request to get a day based on a specified ID.
@@ -18,13 +19,7 @@ export async function getDayInternal(
 	| Day
 	| null
 > {
-	const dayOS = transaction.objectStore(ObjectStoreName.DAY);
-
-	// This type assertion is safe because of other controls around what can be inserted into the database
-	const request = dayOS.get(dayId) as IDBRequest<
-		| Day
-		| undefined
-	>;
+	const request = dayCache.get([dayId], transaction)[0];
 
 	const day = await getIdbRequestPromise(request);
 
