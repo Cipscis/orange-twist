@@ -2,7 +2,7 @@ import { h, type JSX } from 'preact';
 
 import { AsyncActionStateType } from 'utils/asyncAction';
 
-import type { useSettableTask } from 'database';
+import type { useSettableStatusForTask, useSettableTask } from 'database';
 
 import {
 	IconButtonLoader,
@@ -14,6 +14,8 @@ import { TaskSync } from './TaskSync';
 
 export interface TaskLoaderProps {
 	taskDataState: ReturnType<typeof useSettableTask>;
+	taskStatusDataState: ReturnType<typeof useSettableStatusForTask>;
+
 }
 
 /**
@@ -22,9 +24,13 @@ export interface TaskLoaderProps {
 export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 	const {
 		taskDataState,
+		taskStatusDataState,
 	} = props;
 
-	if (taskDataState.getterState.type === AsyncActionStateType.INITIAL) {
+	if (
+		taskDataState.getterState.type === AsyncActionStateType.INITIAL ||
+		taskStatusDataState.getterState.type === AsyncActionStateType.INITIAL
+	) {
 		return <div class="task" aria-busy>
 			<IconButtonLoader />
 			<IconButtonLoader />
@@ -32,7 +38,22 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 		</div>;
 	}
 
-	if (taskDataState.getterState.type === AsyncActionStateType.ERROR) {
+	if (
+		taskDataState.getterState.type === AsyncActionStateType.ERROR ||
+		taskStatusDataState.getterState.type === AsyncActionStateType.ERROR
+	) {
+		const error = (() => {
+			if (taskDataState.getterState.type === AsyncActionStateType.ERROR) {
+				return taskDataState.getterState.error;
+			}
+
+			if (taskStatusDataState.getterState.type === AsyncActionStateType.ERROR) {
+				return taskStatusDataState.getterState.error;
+			}
+
+			throw new Error('Could not find error in TaskLoader error state');
+		})();
+
 		return <div class="task" aria-busy>
 			<IconButtonLoader />
 			<IconButtonLoader />
@@ -40,7 +61,7 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 				<div class="content inline-note__display">
 					<Notice
 						variant={NoticeVariant.ERROR}
-						message={taskDataState.getterState.error.message}
+						message={error.message}
 					/>
 				</div>
 			</div>
@@ -50,5 +71,7 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 	return <TaskSync
 		task={taskDataState.getterState.data}
 		setTask={taskDataState.setData}
+		status={taskStatusDataState.getterState.data}
+		setStatus={taskStatusDataState.setData}
 	/>;
 }
