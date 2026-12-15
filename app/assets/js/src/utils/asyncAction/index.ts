@@ -12,6 +12,8 @@ export {
 	type SettableLiveDataOptions,
 } from './SettableLiveData';
 
+export { combineAsyncActionStates } from './combineAsyncActionStates';
+
 export { chunkProgressReporting } from './chunkProgressReporting';
 export { iterateWithProgress } from './iterateWithProgress';
 
