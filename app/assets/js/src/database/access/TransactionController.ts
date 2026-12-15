@@ -3,6 +3,7 @@ import { queueMacrotask } from 'utils/queueMacrotask';
 import { getDatabase } from '../utils';
 import type { ObjectStoreName } from '../metadata';
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class TransactionController extends EventTarget {
 	#transactionPromise: null | Promise<IDBTransaction>;
 	#requestedMode: IDBTransactionMode;
@@ -118,7 +119,7 @@ class TransactionController extends EventTarget {
 		startTransaction: DOMHighResTimeStamp,
 	): void {
 		this.#activeTransactionCount -= 1;
-		this.#tryTrackTransactionGroupEnd();
+		this.#tryDispatchTransactionGroupCompleteEvent();
 		// TODO: JSDOM blows up on performance.mark, and providing a mock doesn't seem to work
 		if (__IS_DEV__) {
 			this.#tryTrackPageLoad();
@@ -147,11 +148,11 @@ class TransactionController extends EventTarget {
 		startTransaction: null | DOMHighResTimeStamp
 	): void {
 		this.#activeTransactionCount -= 1;
-		this.#tryTrackTransactionGroupEnd();
-
+		this.#tryDispatchTransactionGroupCompleteEvent();
 		if (startTransaction === null) {
 			return;
 		}
+
 		console.timeStamp(
 			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
 			startTransaction,
@@ -180,13 +181,23 @@ class TransactionController extends EventTarget {
 	}
 
 	/**
-	 * If no active transactions remain, tracks the end of a transaction group.
+	 * If there are no active transactions, dispatches a `transactionGroupComplete` event.
 	 */
-	#tryTrackTransactionGroupEnd() {
-		if (!(
-			this.#activeTransactionCount === 0 &&
-			this.#transactionGroupStart !== null
-		)) {
+	#tryDispatchTransactionGroupCompleteEvent() {
+		if (this.#activeTransactionCount !== 0) {
+			return;
+		}
+
+		this.dispatchEvent(new Event('transactionGroupComplete'));
+
+		this.#trackTransactionGroupEnd();
+	}
+
+	/**
+	 * Tracks the end of a transaction group.
+	 */
+	#trackTransactionGroupEnd() {
+		if (this.#transactionGroupStart === null) {
 			return;
 		}
 		console.timeStamp(
@@ -221,6 +232,36 @@ class TransactionController extends EventTarget {
 					: 'secondary-light'
 		);
 	}
+}
+
+interface TransactionControllerEventMap {
+	transactionGroupComplete: Event;
+}
+
+// Use declaration merging to give hints about event listeners
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface TransactionController {
+	addEventListener<
+		K extends keyof TransactionControllerEventMap
+	>(
+		type: K,
+		listener: (
+			ev: TransactionControllerEventMap[K]
+		) => void,
+		options?: boolean | AddEventListenerOptions,
+	): void;
+	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+
+	removeEventListener<
+		K extends keyof TransactionControllerEventMap
+	>(
+		type: K,
+		listener: (
+			ev: TransactionControllerEventMap[K]
+		) => void,
+		options?: boolean | EventListenerOptions,
+	): void;
+	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
 let transactionController: TransactionController;
