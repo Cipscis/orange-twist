@@ -43,7 +43,6 @@ export const SettableTaskNameLoader = (props: SettableTaskNameLoaderProps): JSX.
 
 		{
 			getterState.type === AsyncActionStateType.SUCCESS &&
-			getterState.data &&
 			<SettableTaskNameSync
 				task={getterState.data}
 				setData={setData}
@@ -51,15 +50,10 @@ export const SettableTaskNameLoader = (props: SettableTaskNameLoaderProps): JSX.
 		}
 
 		{
-			!(
-				getterState.type === AsyncActionStateType.INITIAL ||
-				(
-					getterState.type === AsyncActionStateType.SUCCESS &&
-					getterState.data
-				)
-			) && <Notice
+			getterState.type === AsyncActionStateType.ERROR &&
+			<Notice
 				variant={NoticeVariant.ERROR}
-				message={`Failed to load task with ID ${taskId}`}
+				message={getterState.error.message}
 				dataTestid="settable-task-name__error-notice"
 			/>
 		}
