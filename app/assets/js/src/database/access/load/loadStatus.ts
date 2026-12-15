@@ -1,21 +1,20 @@
 import type { Status } from '../../types';
 import { ObjectStoreName } from '../../metadata';
-import { getStatusInternal } from '../../internal';
+import { getStatusInternal, statusCache } from '../../internal';
 import { requestTransaction } from '../requestTransaction';
 
-const statusRequests = new Map<number, Promise<Status | null>>();
 
 /**
  * Loads data from a single status.
  */
 export function loadStatus(id: number): Promise<Status | null> {
 	// Concurrent status loading is common, so reuse ongoing requestss
-	if (statusRequests.has(id)) {
-		return statusRequests.get(id)!;
+	if (statusCache.has(id)) {
+		return statusCache.get(id)!;
 	}
 
 	const { promise, resolve, reject } = Promise.withResolvers<Status | null>();
-	statusRequests.set(id, promise);
+	statusCache.set(id, promise);
 
 	requestTransaction([ObjectStoreName.STATUS], 'readonly')
 		.then((transaction) => {
@@ -24,7 +23,7 @@ export function loadStatus(id: number): Promise<Status | null> {
 				.catch(reject)
 				.finally(() => {
 					// Statuses never change, so there's no reason not to continue reusing a request
-					// statusRequests.delete(id);
+					// statusCache.delete(id);
 				});
 		})
 		.catch(reject);

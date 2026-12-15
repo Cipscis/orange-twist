@@ -1,3 +1,8 @@
+export {
+	dayCache,
+	statusCache,
+} from './cache';
+
 export { getDayInternal } from './getDayInternal';
 export { getDayByDateInternal } from './getDayByDateInternal';
 export { addDayInternal } from './addDayInternal';

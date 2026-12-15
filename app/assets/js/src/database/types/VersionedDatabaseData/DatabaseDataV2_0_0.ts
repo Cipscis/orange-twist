@@ -46,13 +46,9 @@ const dayTaskSchema = z.intersection(
 	}),
 );
 
-const statusSchema = z.intersection(
-	z.readonly(
-		z.object({
-			id: z.readonly(z.number()),
-		}),
-	),
+const statusSchema = z.readonly(
 	z.object({
+		id: z.readonly(z.number()),
 		/** A human-readable name for this status, in sentence case */
 		name: z.string(),
 		/** The name of an icon use when representing this task as an icon */
@@ -61,7 +57,7 @@ const statusSchema = z.intersection(
 		colour: z.string(),
 		/** Whether or not a task with this status should be considered "completed" */
 		completed: z.boolean(),
-	}),
+	})
 );
 
 const templateSchema = z.intersection(
