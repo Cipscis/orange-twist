@@ -41,7 +41,7 @@ describe('SettableTaskName', () => {
 
 		const errorNotice = await findByTestId('settable-task-name__error-notice');
 		expect(errorNotice).toBeInTheDocument();
-		expect(errorNotice.textContent).toBe('Failed to load task with ID -1');
+		expect(errorNotice.textContent).toBe('Could not find task with ID -1');
 	});
 
 	test('renders the task name as Markdown', async () => {
