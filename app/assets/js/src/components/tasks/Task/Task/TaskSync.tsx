@@ -6,12 +6,14 @@ import type { Task } from 'database';
 import { getTaskDetailUrl } from 'navigation';
 
 import { IconButton } from 'components/shared';
-import { TaskStatusPicker } from '../../TaskStatusPicker';
+import { TaskStatusPickerSync } from '../../TaskStatusPicker';
 import { SettableTaskNameSync } from '../../SettableTaskName';
 
 export interface TaskSyncProps {
 	task: Task;
 	setTask: (data: Partial<Task>) => Promise<void>;
+	status: number;
+	setStatus: (status: number) => Promise<void>;
 }
 
 /**
@@ -21,10 +23,14 @@ export function TaskSync(props: TaskSyncProps): JSX.Element {
 	const {
 		task,
 		setTask,
+		status,
+		setStatus,
 	} = props;
 
 	return <div class="task">
-		<TaskStatusPicker
+		<TaskStatusPickerSync
+			status={status}
+			setStatus={setStatus}
 			taskId={task.id}
 		/>
 		<IconButton

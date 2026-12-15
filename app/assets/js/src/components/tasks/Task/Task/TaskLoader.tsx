@@ -1,8 +1,8 @@
 import { h, type JSX } from 'preact';
 
-import { AsyncActionStateType } from 'utils/asyncAction';
+import { AsyncActionStateType, combineAsyncActionStates } from 'utils/asyncAction';
 
-import type { useSettableTask } from 'database';
+import type { useSettableStatusForTask, useSettableTask } from 'database';
 
 import {
 	IconButtonLoader,
@@ -14,6 +14,8 @@ import { TaskSync } from './TaskSync';
 
 export interface TaskLoaderProps {
 	taskDataState: ReturnType<typeof useSettableTask>;
+	taskStatusDataState: ReturnType<typeof useSettableStatusForTask>;
+
 }
 
 /**
@@ -22,9 +24,15 @@ export interface TaskLoaderProps {
 export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 	const {
 		taskDataState,
+		taskStatusDataState,
 	} = props;
 
-	if (taskDataState.getterState.type === AsyncActionStateType.INITIAL) {
+	const combinedState = combineAsyncActionStates(
+		taskDataState.getterState,
+		taskStatusDataState.getterState,
+	);
+
+	if (combinedState.type === AsyncActionStateType.INITIAL) {
 		return <div class="task" aria-busy>
 			<IconButtonLoader />
 			<IconButtonLoader />
@@ -32,7 +40,7 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 		</div>;
 	}
 
-	if (taskDataState.getterState.type === AsyncActionStateType.ERROR) {
+	if (combinedState.type === AsyncActionStateType.ERROR) {
 		return <div class="task" aria-busy>
 			<IconButtonLoader />
 			<IconButtonLoader />
@@ -40,7 +48,7 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 				<div class="content inline-note__display">
 					<Notice
 						variant={NoticeVariant.ERROR}
-						message={taskDataState.getterState.error.message}
+						message={combinedState.error.message}
 					/>
 				</div>
 			</div>
@@ -48,7 +56,9 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 	}
 
 	return <TaskSync
-		task={taskDataState.getterState.data}
+		task={combinedState.data[0]}
 		setTask={taskDataState.setData}
+		status={combinedState.data[1]}
+		setStatus={taskStatusDataState.setData}
 	/>;
 }

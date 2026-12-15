@@ -1,6 +1,6 @@
 import { h, type JSX } from 'preact';
 
-import { useSettableTask } from 'database';
+import { useSettableStatusForTask, useSettableTask } from 'database';
 
 import { TaskLoader } from './TaskLoader';
 
@@ -17,8 +17,10 @@ export const Task = (props: TaskProps): JSX.Element => {
 	} = props;
 
 	const taskDataState = useSettableTask(taskId);
+	const taskStatusDataState = useSettableStatusForTask(taskId);
 
 	return <TaskLoader
 		taskDataState={taskDataState}
+		taskStatusDataState={taskStatusDataState}
 	/>;
 };
