@@ -1,6 +1,6 @@
 import { h, type JSX } from 'preact';
 
-import { AsyncActionStateType } from 'utils/asyncAction';
+import { AsyncActionStateType, combineAsyncActionStates } from 'utils/asyncAction';
 
 import type { useSettableStatusForTask, useSettableTask } from 'database';
 
@@ -27,10 +27,12 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 		taskStatusDataState,
 	} = props;
 
-	if (
-		taskDataState.getterState.type === AsyncActionStateType.INITIAL ||
-		taskStatusDataState.getterState.type === AsyncActionStateType.INITIAL
-	) {
+	const combinedState = combineAsyncActionStates(
+		taskDataState.getterState,
+		taskStatusDataState.getterState,
+	);
+
+	if (combinedState.type === AsyncActionStateType.INITIAL) {
 		return <div class="task" aria-busy>
 			<IconButtonLoader />
 			<IconButtonLoader />
@@ -38,22 +40,7 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 		</div>;
 	}
 
-	if (
-		taskDataState.getterState.type === AsyncActionStateType.ERROR ||
-		taskStatusDataState.getterState.type === AsyncActionStateType.ERROR
-	) {
-		const error = (() => {
-			if (taskDataState.getterState.type === AsyncActionStateType.ERROR) {
-				return taskDataState.getterState.error;
-			}
-
-			if (taskStatusDataState.getterState.type === AsyncActionStateType.ERROR) {
-				return taskStatusDataState.getterState.error;
-			}
-
-			throw new Error('Could not find error in TaskLoader error state');
-		})();
-
+	if (combinedState.type === AsyncActionStateType.ERROR) {
 		return <div class="task" aria-busy>
 			<IconButtonLoader />
 			<IconButtonLoader />
@@ -61,7 +48,7 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 				<div class="content inline-note__display">
 					<Notice
 						variant={NoticeVariant.ERROR}
-						message={error.message}
+						message={combinedState.error.message}
 					/>
 				</div>
 			</div>
@@ -69,9 +56,9 @@ export function TaskLoader(props: TaskLoaderProps): JSX.Element {
 	}
 
 	return <TaskSync
-		task={taskDataState.getterState.data}
+		task={combinedState.data[0]}
 		setTask={taskDataState.setData}
-		status={taskStatusDataState.getterState.data}
+		status={combinedState.data[1]}
 		setStatus={taskStatusDataState.setData}
 	/>;
 }
