@@ -1,6 +1,10 @@
 import { h, type JSX } from 'preact';
 
-import { AsyncActionStateType, type AsyncActionState } from 'utils/asyncAction';
+import {
+	AsyncActionStateType,
+	combineAsyncActionStates,
+	type AsyncActionState,
+} from 'utils/asyncAction';
 import type { Day } from 'database';
 
 import { Loader } from 'components/shared';
@@ -23,20 +27,21 @@ export function AllDaysLoader(
 		currentDayDataState,
 	} = props;
 
+	const combinedState = combineAsyncActionStates(
+		dayIdsDataState,
+		currentDayDataState,
+	);
+
 	return <section class="orange-twist__section">
 		{
-			(
-				dayIdsDataState.type === AsyncActionStateType.INITIAL ||
-				currentDayDataState.type === AsyncActionStateType.INITIAL
-			) &&
+			(combinedState.type === AsyncActionStateType.INITIAL) &&
 			<Loader />
 		}
 		{
-			dayIdsDataState.type === AsyncActionStateType.SUCCESS &&
-			currentDayDataState.type === AsyncActionStateType.SUCCESS &&
+			combinedState.type === AsyncActionStateType.SUCCESS &&
 			<AllDaysSync
-				dayIds={dayIdsDataState.data}
-				currentDay={currentDayDataState.data}
+				dayIds={combinedState.data[0]}
+				currentDay={combinedState.data[1]}
 			/>
 		}
 		{/* Error state handled by `useAllDays` */}

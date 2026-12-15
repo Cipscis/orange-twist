@@ -1,6 +1,10 @@
 import { h, type JSX } from 'preact';
 
-import { AsyncActionStateType, type AsyncActionState } from 'utils/asyncAction';
+import {
+	AsyncActionStateType,
+	combineAsyncActionStates,
+	type AsyncActionState,
+} from 'utils/asyncAction';
 
 import type { DayTask, useSettableTask } from 'database';
 
@@ -27,23 +31,22 @@ export function TaskDetailLoader(props: TaskDetailLoaderProps): JSX.Element {
 		currentDayTaskDataState,
 	} = props;
 
+	const combinedState = combineAsyncActionStates(
+		taskDataState.getterState,
+		dayTaskIdsDataState,
+	);
+
 	if (
-		taskDataState.getterState.type === AsyncActionStateType.INITIAL ||
-		dayTaskIdsDataState.type === AsyncActionStateType.INITIAL ||
+		combinedState.type === AsyncActionStateType.INITIAL ||
 		currentDayTaskDataState.type === AsyncActionStateType.INITIAL
 	) {
 		return <Loader />;
 	}
 
-	if (taskDataState.getterState.type === AsyncActionStateType.ERROR) {
+	if (combinedState.type === AsyncActionStateType.ERROR) {
 		return <Notice
 			variant={NoticeVariant.ERROR}
-			message={taskDataState.getterState.error.message}
-		/>;
-	} else if (dayTaskIdsDataState.type === AsyncActionStateType.ERROR) {
-		return <Notice
-			variant={NoticeVariant.ERROR}
-			message={dayTaskIdsDataState.error.message}
+			message={combinedState.error.message}
 		/>;
 	}
 
@@ -52,9 +55,9 @@ export function TaskDetailLoader(props: TaskDetailLoaderProps): JSX.Element {
 		: undefined;
 
 	return <TaskDetailSync
-		task={taskDataState.getterState.data}
+		task={combinedState.data[0]}
 		setTask={taskDataState.setData}
-		dayTaskIds={dayTaskIdsDataState.data}
+		dayTaskIds={combinedState.data[1]}
 		currentDayTaskId={currentDayTaskId}
 	/>;
 }

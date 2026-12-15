@@ -1,7 +1,11 @@
 import { h, type JSX } from 'preact';
 
 import type { Status } from 'database';
-import { AsyncActionStateType, type AsyncActionState } from 'utils/asyncAction';
+import {
+	AsyncActionStateType,
+	combineAsyncActionStates,
+	type AsyncActionState,
+} from 'utils/asyncAction';
 
 import { IconButton, IconButtonLoader } from 'components/shared';
 
@@ -24,31 +28,28 @@ export function StatusPickerLoader(props: StatusPickerLoaderProps): JSX.Element 
 		statusesAsyncState,
 	} = props;
 
-	if (
-		statusAsyncState.type === AsyncActionStateType.INITIAL ||
-		statusesAsyncState.type === AsyncActionStateType.INITIAL
-	) {
+	const combinedState = combineAsyncActionStates(
+		statusAsyncState,
+		statusesAsyncState,
+	);
+
+	if (combinedState.type === AsyncActionStateType.INITIAL) {
 		return <IconButtonLoader />;
 	}
 
-	if (statusAsyncState.type === AsyncActionStateType.ERROR) {
+	if (combinedState.type === AsyncActionStateType.ERROR) {
 		return <IconButton
 			icon="!"
-			title={statusAsyncState.error.message}
+			title={combinedState.error.message}
 			style={{
 				'--colour': 'var(--red)',
 			}}
 		/>;
 	}
 
-	if (statusesAsyncState.type === AsyncActionStateType.ERROR) {
-		// Rely on `useAllStatuses` displaying an alert if status loading failed
-		return null;
-	}
-
 	return <StatusPickerSync
 		{...props}
-		status={statusAsyncState.data}
-		statuses={statusesAsyncState.data}
+		status={combinedState.data[0]}
+		statuses={combinedState.data[1]}
 	/>;
 }
