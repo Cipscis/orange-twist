@@ -2,6 +2,7 @@ import { h } from 'preact';
 
 import {
 	afterEach,
+	beforeAll,
 	beforeEach,
 	describe,
 	expect,
@@ -13,11 +14,18 @@ import '@testing-library/jest-dom/jest-globals';
 import { cleanup, render } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 
-import { insertTestData } from 'database';
+import { addCommandListener, registerCommand } from 'registers/commands';
+import { Command } from 'types/Command';
+import {
+	insertTestData,
+	SaveType,
+	type SaveAction,
+} from 'database';
 
 import { TaskStatusPickerSync } from './TaskStatusPickerSync';
 
 describe('TaskStatusPickerSync', () => {
+	beforeAll(() => registerCommand(Command.DATA_SAVE, { name: 'Save data' }));
 	beforeEach(() => insertTestData());
 
 	afterEach(() => cleanup());
@@ -26,7 +34,7 @@ describe('TaskStatusPickerSync', () => {
 		const { findByTitle } = render(<TaskStatusPickerSync
 			status={3}
 			setStatus={async () => {}}
-			deleteTask={async () => {}}
+			taskId={1}
 		/>);
 
 		expect(await findByTitle('Completed (click to edit)')).toBeInTheDocument();
@@ -39,7 +47,7 @@ describe('TaskStatusPickerSync', () => {
 		const { findByRole } = render(<TaskStatusPickerSync
 			status={2}
 			setStatus={saveSpy}
-			deleteTask={async () => {}}
+			taskId={1}
 		/>);
 
 		const editButton = await findByRole('button', {
@@ -62,12 +70,13 @@ describe('TaskStatusPickerSync', () => {
 
 	test('can remove a task entirely', async () => {
 		const user = userEvent.setup();
-		const saveSpy = jest.fn(async () => {});
+		const saveSpy = jest.fn(async (_saveActions?: readonly SaveAction[]) => {});
+		addCommandListener(Command.DATA_SAVE, saveSpy);
 
 		const { findByRole } = render(<TaskStatusPickerSync
 			status={2}
 			setStatus={async () => {}}
-			deleteTask={saveSpy}
+			taskId={1}
 		/>);
 
 		const editButton = await findByRole('button', {
@@ -83,6 +92,16 @@ describe('TaskStatusPickerSync', () => {
 		expect(deleteButton).toBeInTheDocument();
 
 		await user.click(deleteButton);
+
+		const confirmButton = await findByRole('button', {
+			name: 'Confirm',
+		});
+
+		await user.click(confirmButton);
 		expect(saveSpy).toHaveBeenCalledTimes(1);
+		expect(saveSpy).toHaveBeenCalledWith([{
+			type: SaveType.TASK_DELETE,
+			id: 1,
+		}]);
 	});
 });

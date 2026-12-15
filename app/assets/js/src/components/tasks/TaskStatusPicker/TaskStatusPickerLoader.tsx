@@ -13,7 +13,7 @@ import { TaskStatusPickerSync } from './TaskStatusPickerSync';
 
 export interface TaskStatusPickerLoaderProps {
 	taskStatusDataState: ReturnType<typeof useSettableStatusForTask>;
-	deleteTask: () => Promise<void>;
+	taskId: number;
 }
 
 /**
@@ -22,7 +22,7 @@ export interface TaskStatusPickerLoaderProps {
 export function TaskStatusPickerLoader(props: TaskStatusPickerLoaderProps): JSX.Element {
 	const {
 		taskStatusDataState,
-		deleteTask,
+		taskId,
 	} = props;
 
 	if (taskStatusDataState.getterState.type === AsyncActionStateType.INITIAL) {
@@ -39,6 +39,6 @@ export function TaskStatusPickerLoader(props: TaskStatusPickerLoaderProps): JSX.
 	return <TaskStatusPickerSync
 		status={taskStatusDataState.getterState.data}
 		setStatus={taskStatusDataState.setData}
-		deleteTask={deleteTask}
+		taskId={taskId}
 	/>;
 }
