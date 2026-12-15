@@ -1,7 +1,7 @@
 import { ObjectStoreName } from '../../metadata';
 import { getDayTasksForTaskInternal } from '../../internal';
 
-import { requestTransaction } from '../requestTransaction';
+import { getTransactionController } from '../TransactionController';
 
 /**
  * Loads all day task IDs for a given task, sorted chronologically by their days.
@@ -9,7 +9,7 @@ import { requestTransaction } from '../requestTransaction';
 export async function loadDayTaskIdsForTask(
 	id: number,
 ): Promise<readonly number[]> {
-	const transaction = await requestTransaction([
+	const transaction = await getTransactionController().requestTransaction([
 		ObjectStoreName.DAY,
 		ObjectStoreName.DAY_TASK,
 	], 'readonly');
