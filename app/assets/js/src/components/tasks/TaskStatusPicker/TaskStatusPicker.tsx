@@ -4,7 +4,6 @@ import { useCallback } from 'preact/hooks';
 import {
 	SaveType,
 	useSettableStatusForTask,
-	useTask,
 } from 'database';
 
 import { fireCommand } from 'registers/commands';
@@ -26,7 +25,6 @@ export function TaskStatusPicker(props: TaskStatusPickerProps): JSX.Element {
 		taskId,
 	} = props;
 
-	const taskDataState = useTask(taskId);
 	const taskStatusDataState = useSettableStatusForTask(taskId);
 
 	/**
@@ -44,7 +42,6 @@ export function TaskStatusPicker(props: TaskStatusPickerProps): JSX.Element {
 	}, [taskId]);
 
 	return <TaskStatusPickerLoader
-		taskDataState={taskDataState}
 		taskStatusDataState={taskStatusDataState}
 		deleteTask={deleteTask}
 	/>;

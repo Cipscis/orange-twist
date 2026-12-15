@@ -1,11 +1,8 @@
 import { h, type JSX } from 'preact';
 
-import { AsyncActionStateType, type AsyncActionState } from 'utils/asyncAction';
+import { AsyncActionStateType } from 'utils/asyncAction';
 
-import type {
-	Task,
-	useSettableStatusForTask,
-} from 'database';
+import type { useSettableStatusForTask } from 'database';
 
 import {
 	IconButtonLoader,
@@ -15,7 +12,6 @@ import {
 import { TaskStatusPickerSync } from './TaskStatusPickerSync';
 
 export interface TaskStatusPickerLoaderProps {
-	taskDataState: AsyncActionState<Task>;
 	taskStatusDataState: ReturnType<typeof useSettableStatusForTask>;
 	deleteTask: () => Promise<void>;
 }
@@ -25,24 +21,15 @@ export interface TaskStatusPickerLoaderProps {
  */
 export function TaskStatusPickerLoader(props: TaskStatusPickerLoaderProps): JSX.Element {
 	const {
-		taskDataState,
 		taskStatusDataState,
 		deleteTask,
 	} = props;
 
-	if (
-		taskDataState.type === AsyncActionStateType.INITIAL ||
-		taskStatusDataState.getterState.type === AsyncActionStateType.INITIAL
-	) {
+	if (taskStatusDataState.getterState.type === AsyncActionStateType.INITIAL) {
 		return <IconButtonLoader />;
 	}
 
-	if (taskDataState.type === AsyncActionStateType.ERROR) {
-		return <Notice
-			variant={NoticeVariant.ERROR}
-			message={taskDataState.error.message}
-		/>;
-	} else if (taskStatusDataState.getterState.type === AsyncActionStateType.ERROR) {
+	if (taskStatusDataState.getterState.type === AsyncActionStateType.ERROR) {
 		return <Notice
 			variant={NoticeVariant.ERROR}
 			message={taskStatusDataState.getterState.error.message}
