@@ -5,6 +5,8 @@ import type { ObjectStoreName } from '../metadata';
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class TransactionController extends EventTarget {
+	idle: boolean;
+
 	#transactionPromise: null | Promise<IDBTransaction>;
 	#requestedMode: IDBTransactionMode;
 	#requestedObjectStores: Set<ObjectStoreName>;
@@ -21,6 +23,8 @@ class TransactionController extends EventTarget {
 
 	constructor() {
 		super();
+
+		this.idle = true;
 
 		this.#transactionPromise = null;
 		this.#requestedMode = 'readonly';
@@ -43,6 +47,7 @@ class TransactionController extends EventTarget {
 		objectStores: Iterable<ObjectStoreName>,
 		mode: IDBTransactionMode,
 	): Promise<IDBTransaction> {
+		this.idle = false;
 		const startWait = performance.now();
 
 		// Register interest for requested object stores
@@ -120,10 +125,6 @@ class TransactionController extends EventTarget {
 	): void {
 		this.#activeTransactionCount -= 1;
 		this.#tryDispatchTransactionGroupCompleteEvent();
-		// TODO: JSDOM blows up on performance.mark, and providing a mock doesn't seem to work
-		if (__IS_DEV__) {
-			this.#tryTrackPageLoad();
-		}
 
 		if (startTransaction === null) {
 			return;
@@ -188,6 +189,12 @@ class TransactionController extends EventTarget {
 			return;
 		}
 
+		// TODO: JSDOM blows up on performance.mark, and providing a mock doesn't seem to work
+		if (__IS_DEV__) {
+			this.#tryTrackPageLoad();
+		}
+
+		this.idle = true;
 		this.dispatchEvent(new Event('transactionGroupComplete'));
 
 		this.#trackTransactionGroupEnd();
