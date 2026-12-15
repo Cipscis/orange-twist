@@ -63,12 +63,11 @@ class TransactionController extends EventTarget {
 		const { promise, resolve } = Promise.withResolvers<IDBTransaction>();
 		this.#transactionPromise = promise;
 
-		// Allow time for more requests to accumulate while getting the database
 		if (this.#transactionGroupStart === null) {
 			this.#transactionGroupStart = startWait;
 		}
-		const transaction = this.#provisionTransaction(startWait);
-		resolve(transaction);
+		const transactionPromise = this.#provisionTransaction(startWait);
+		resolve(transactionPromise);
 
 		return promise;
 	}
@@ -83,6 +82,7 @@ class TransactionController extends EventTarget {
 	async #provisionTransaction(
 		startWait: DOMHighResTimeStamp
 	): Promise<IDBTransaction> {
+		// Allow time for more requests to accumulate while getting the database
 		const db = await getDatabase();
 		const transaction = db.transaction(
 			Array.from(this.#requestedObjectStores),
@@ -106,6 +106,60 @@ class TransactionController extends EventTarget {
 		);
 
 		return transaction;
+	}
+
+	/**
+	 * Tracks the successful completion of an {@linkcode IDBTransaction}.
+	 *
+	 * Also tracks the completion of a transaction group, if this was the last active transaction.
+	 */
+	#trackTransactionComplete(
+		transaction: IDBTransaction,
+		startTransaction: DOMHighResTimeStamp,
+	): void {
+		this.#activeTransactionCount -= 1;
+		this.#tryTrackTransactionGroupEnd();
+		// TODO: JSDOM blows up on performance.mark, and providing a mock doesn't seem to work
+		if (__IS_DEV__) {
+			this.#tryTrackPageLoad();
+		}
+
+		if (startTransaction === null) {
+			return;
+		}
+		console.timeStamp(
+			`${transaction.mode} ${Array.from(transaction.objectStoreNames)}`,
+			startTransaction,
+			undefined,
+			'IDB Transactions',
+			'Orange Twist',
+			transaction.mode === 'readonly' ? 'primary' : 'secondary',
+		);
+	}
+
+	/**
+	 * Tracks an {@linkcode IDBTransaction} that was aborted, either manually or as a result of an error on an {@linkcode IDBRequest}.
+	 *
+	 * Also tracks the completion of a transaction group, if this was the last active transaction.
+	 */
+	#trackTransactionAbort(
+		transaction: IDBTransaction,
+		startTransaction: null | DOMHighResTimeStamp
+	): void {
+		this.#activeTransactionCount -= 1;
+		this.#tryTrackTransactionGroupEnd();
+
+		if (startTransaction === null) {
+			return;
+		}
+		console.timeStamp(
+			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
+			startTransaction,
+			undefined,
+			'IDB Transactions',
+			'Orange Twist',
+			'error',
+		);
 	}
 
 	/**
@@ -165,60 +219,6 @@ class TransactionController extends EventTarget {
 				: this.#requestedMode === 'readonly'
 					? 'primary-light'
 					: 'secondary-light'
-		);
-	}
-
-	/**
-	 * Tracks the successful completion of an {@linkcode IDBTransaction}.
-	 *
-	 * Also tracks the completion of a transaction group, if this was the last active transaction.
-	 */
-	#trackTransactionComplete(
-		transaction: IDBTransaction,
-		startTransaction: DOMHighResTimeStamp,
-	): void {
-		this.#activeTransactionCount -= 1;
-		this.#tryTrackTransactionGroupEnd();
-		// TODO: JSDOM blows up on performance.mark, and providing a mock doesn't seem to work
-		if (__IS_DEV__) {
-			this.#tryTrackPageLoad();
-		}
-
-		if (startTransaction === null) {
-			return;
-		}
-		console.timeStamp(
-			`${transaction.mode} ${Array.from(transaction.objectStoreNames)}`,
-			startTransaction,
-			undefined,
-			'IDB Transactions',
-			'Orange Twist',
-			transaction.mode === 'readonly' ? 'primary' : 'secondary',
-		);
-	}
-
-	/**
-	 * Tracks an {@linkcode IDBTransaction} that was aborted, either manually or as a result of an error on an {@linkcode IDBRequest}.
-	 *
-	 * Also tracks the completion of a transaction group, if this was the last active transaction.
-	 */
-	#trackTransactionAbort(
-		transaction: IDBTransaction,
-		startTransaction: null | DOMHighResTimeStamp
-	): void {
-		this.#activeTransactionCount -= 1;
-		this.#tryTrackTransactionGroupEnd();
-		if (startTransaction === null) {
-			return;
-		}
-
-		console.timeStamp(
-			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
-			startTransaction,
-			undefined,
-			'IDB Transactions',
-			'Orange Twist',
-			'error',
 		);
 	}
 }
