@@ -10,12 +10,13 @@ class TransactionController extends EventTarget {
 	#requestedMode: IDBTransactionMode;
 	#requestedObjectStores: Set<ObjectStoreName>;
 
+	/** The number of currently active transactions. Used for tracking. */
 	#activeTransactionCount: number;
+	/** The total number of transactions in a group. Reported in tracking */
 	#transactionGroupTotal: number;
 
+	/** When the current transaction group started */
 	#transactionGroupStart: null | DOMHighResTimeStamp;
-	#startWait: null | DOMHighResTimeStamp;
-	#startTransaction: null | DOMHighResTimeStamp;
 
 	#loaded: boolean;
 
@@ -32,8 +33,6 @@ class TransactionController extends EventTarget {
 		this.#transactionGroupTotal = 0;
 
 		this.#transactionGroupStart = null;
-		this.#startWait = null;
-		this.#startTransaction = null;
 
 		this.#loaded = false;
 	}
@@ -43,10 +42,12 @@ class TransactionController extends EventTarget {
 	 *
 	 * Multiple requests can be made concurrently, which will result in a single transaction with access to all requested data stores, allowing for efficient use of database transactions.
 	 */
-	async requestTransaction(
+	requestTransaction(
 		objectStores: Iterable<ObjectStoreName>,
 		mode: IDBTransactionMode,
 	): Promise<IDBTransaction> {
+		const startWait = performance.now();
+
 		// Register interest for requested object stores
 		for (const store of objectStores) {
 			this.#requestedObjectStores.add(store);
@@ -67,8 +68,7 @@ class TransactionController extends EventTarget {
 		this.#transactionPromise = promise;
 
 		// Allow time for more requests to accumulate while getting the database
-		const transaction = this.#provisionTransaction();
-		this.#trackTransactionWaitPeriod();
+		const transaction = this.#provisionTransaction(startWait);
 
 		resolve(transaction);
 
@@ -82,29 +82,34 @@ class TransactionController extends EventTarget {
 	 *
 	 * Once the database handle has been retrieved once, subsequent transactions should be provisioned in the next microtask queue.
 	 */
-	async #provisionTransaction(): Promise<IDBTransaction> {
-		this.#startWait = performance.now();
+	async #provisionTransaction(
+		startWait: DOMHighResTimeStamp
+	): Promise<IDBTransaction> {
 		const db = await this.#dbPromise;
 		const transaction = db.transaction(
 			Array.from(this.#requestedObjectStores),
 			this.#requestedMode,
 		);
-		this.#startTransaction = performance.now();
+		const startTransaction = performance.now();
 
 		this.#activeTransactionCount += 1;
 		this.#transactionGroupTotal += 1;
 		if (this.#activeTransactionCount === 1) {
-			this.#transactionGroupStart = this.#startWait;
+			this.#transactionGroupStart = startWait;
 		}
 
-		transaction.addEventListener('complete', () => this.#trackTransactionComplete(transaction));
-		transaction.addEventListener('abort', () => this.#trackTransactionAbort(transaction));
+		transaction.addEventListener('complete', () => this.#trackTransactionComplete(transaction, startTransaction));
+		transaction.addEventListener('abort', () => this.#trackTransactionAbort(transaction, startTransaction));
 
 		// Clean up requested information
 		this.#transactionPromise = null;
 		this.#requestedMode = 'readonly';
 		this.#requestedObjectStores.clear();
 
+		this.#trackTransactionWaitPeriod(
+			startWait,
+			startTransaction,
+		);
 		return transaction;
 	}
 
@@ -148,19 +153,15 @@ class TransactionController extends EventTarget {
 	/**
 	 * Tracks the wait period for a transaction, between when it was requested and when it was provisioned.
 	 */
-	#trackTransactionWaitPeriod(): void {
-		if (
-			this.#startWait === null ||
-			this.#startTransaction === null
-		) {
-			return;
-		}
-
-		const duration = this.#startTransaction - this.#startWait;
+	#trackTransactionWaitPeriod(
+		startWait: DOMHighResTimeStamp,
+		startTransaction: DOMHighResTimeStamp,
+	): void {
+		const duration = startTransaction - startWait;
 		console.timeStamp(
 			`[wait] ${this.#requestedMode} ${Array.from(this.#requestedObjectStores)}`,
-			this.#startWait,
-			this.#startTransaction,
+			startWait,
+			startTransaction,
 			'IDB Transactions',
 			'Orange Twist',
 			duration > 16
@@ -176,7 +177,10 @@ class TransactionController extends EventTarget {
 	 *
 	 * Also tracks the completion of a transaction group, if this was the last active transaction.
 	 */
-	#trackTransactionComplete(transaction: IDBTransaction): void {
+	#trackTransactionComplete(
+		transaction: IDBTransaction,
+		startTransaction: DOMHighResTimeStamp,
+	): void {
 		this.#activeTransactionCount -= 1;
 		this.#tryTrackTransactionGroupEnd();
 		// TODO: JSDOM blows up on performance.mark, and providing a mock doesn't seem to work
@@ -184,12 +188,12 @@ class TransactionController extends EventTarget {
 			this.#tryTrackPageLoad();
 		}
 
-		if (this.#startTransaction === null) {
+		if (startTransaction === null) {
 			return;
 		}
 		console.timeStamp(
 			`${transaction.mode} ${Array.from(transaction.objectStoreNames)}`,
-			this.#startTransaction,
+			startTransaction,
 			undefined,
 			'IDB Transactions',
 			'Orange Twist',
@@ -202,16 +206,19 @@ class TransactionController extends EventTarget {
 	 *
 	 * Also tracks the completion of a transaction group, if this was the last active transaction.
 	 */
-	#trackTransactionAbort(transaction: IDBTransaction): void {
+	#trackTransactionAbort(
+		transaction: IDBTransaction,
+		startTransaction: null | DOMHighResTimeStamp
+	): void {
 		this.#activeTransactionCount -= 1;
 		this.#tryTrackTransactionGroupEnd();
-		if (this.#startTransaction === null) {
+		if (startTransaction === null) {
 			return;
 		}
 
 		console.timeStamp(
 			`${transaction.mode} ${Array.from(transaction.objectStoreNames)} abort`,
-			this.#startTransaction,
+			startTransaction,
 			undefined,
 			'IDB Transactions',
 			'Orange Twist',
