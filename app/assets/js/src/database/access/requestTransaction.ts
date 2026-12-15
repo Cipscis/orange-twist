@@ -67,7 +67,10 @@ export async function requestTransaction(
 	transaction.addEventListener('complete', () => {
 		activeTransactionCount -= 1;
 		tryTrackTransactionGroupEnd();
-		tryTrackPageLoad();
+		// TODO: JSDOM blows up on performance.mark, and providing a mock doesn't seem to work
+		if (__IS_DEV__) {
+			tryTrackPageLoad();
+		}
 		console.timeStamp(
 			`${transaction.mode} ${Array.from(transaction.objectStoreNames)}`,
 			startTransaction,
