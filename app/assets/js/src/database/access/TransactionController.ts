@@ -4,8 +4,6 @@ import { getDatabase } from '../utils';
 import type { ObjectStoreName } from '../metadata';
 
 class TransactionController extends EventTarget {
-	#dbPromise: Promise<IDBDatabase>;
-
 	#transactionPromise: null | Promise<IDBTransaction>;
 	#requestedMode: IDBTransactionMode;
 	#requestedObjectStores: Set<ObjectStoreName>;
@@ -22,8 +20,6 @@ class TransactionController extends EventTarget {
 
 	constructor() {
 		super();
-
-		this.#dbPromise = getDatabase();
 
 		this.#transactionPromise = null;
 		this.#requestedMode = 'readonly';
@@ -68,8 +64,10 @@ class TransactionController extends EventTarget {
 		this.#transactionPromise = promise;
 
 		// Allow time for more requests to accumulate while getting the database
+		if (this.#transactionGroupStart === null) {
+			this.#transactionGroupStart = startWait;
+		}
 		const transaction = this.#provisionTransaction(startWait);
-
 		resolve(transaction);
 
 		return promise;
@@ -85,7 +83,7 @@ class TransactionController extends EventTarget {
 	async #provisionTransaction(
 		startWait: DOMHighResTimeStamp
 	): Promise<IDBTransaction> {
-		const db = await this.#dbPromise;
+		const db = await getDatabase();
 		const transaction = db.transaction(
 			Array.from(this.#requestedObjectStores),
 			this.#requestedMode,
@@ -94,10 +92,6 @@ class TransactionController extends EventTarget {
 
 		this.#activeTransactionCount += 1;
 		this.#transactionGroupTotal += 1;
-		if (this.#activeTransactionCount === 1) {
-			this.#transactionGroupStart = startWait;
-		}
-
 		transaction.addEventListener('complete', () => this.#trackTransactionComplete(transaction, startTransaction));
 		transaction.addEventListener('abort', () => this.#trackTransactionAbort(transaction, startTransaction));
 
@@ -110,6 +104,7 @@ class TransactionController extends EventTarget {
 			startWait,
 			startTransaction,
 		);
+
 		return transaction;
 	}
 
@@ -148,6 +143,7 @@ class TransactionController extends EventTarget {
 			'Orange Twist',
 		);
 		this.#transactionGroupTotal = 0;
+		this.#transactionGroupStart = null;
 	}
 
 	/**
