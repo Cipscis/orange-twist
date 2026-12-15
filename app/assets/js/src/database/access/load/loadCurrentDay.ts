@@ -6,14 +6,14 @@ import { getDayByDateInternal } from '../../internal';
 
 import { SaveType } from '../SaveAction';
 import { addDay } from '../save';
-import { requestTransaction } from '../requestTransaction';
+import { getTransactionController } from '../TransactionController';
 
 /**
  * Loads the current day. If it doesn't already exist, it will be created.
  */
 export async function loadCurrentDay(): Promise<Day> {
 	const currentDate = getCurrentDate();
-	const transaction = await requestTransaction([ObjectStoreName.DAY], 'readwrite');
+	const transaction = await getTransactionController().requestTransaction([ObjectStoreName.DAY], 'readwrite');
 
 	let currentDay = await getDayByDateInternal(transaction, currentDate);
 

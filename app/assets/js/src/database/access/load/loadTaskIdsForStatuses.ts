@@ -15,7 +15,7 @@ import {
 } from '../../internal';
 import { ObjectStoreName } from '../../metadata';
 
-import { requestTransaction } from '../requestTransaction';
+import { getTransactionController } from '../TransactionController';
 
 export interface LoadTaskIdsForStatusesOptions {
 	/**
@@ -61,7 +61,7 @@ export async function loadTaskIdsForStatuses(
 
 	const statusesArr = Array.from(statuses);
 
-	const transaction = await requestTransaction([
+	const transaction = await getTransactionController().requestTransaction([
 		ObjectStoreName.DAY,
 		ObjectStoreName.DAY_TASK,
 		ObjectStoreName.TASK,

@@ -1,7 +1,7 @@
 import { ObjectStoreName } from '../../metadata';
 import { getDayTasksForTaskInternal, getTaskInternal } from '../../internal';
 
-import { requestTransaction } from '../requestTransaction';
+import { getTransactionController } from '../TransactionController';
 
 /**
  * Loads the ID of a task's status.
@@ -11,7 +11,7 @@ import { requestTransaction } from '../requestTransaction';
  * If no such task exists, returns `null`.
  */
 export async function loadStatusForTask(id: number): Promise<number | null> {
-	const transaction = await requestTransaction([
+	const transaction = await getTransactionController().requestTransaction([
 		ObjectStoreName.DAY,
 		ObjectStoreName.DAY_TASK,
 		ObjectStoreName.TASK,

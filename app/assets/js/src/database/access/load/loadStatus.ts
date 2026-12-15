@@ -1,7 +1,7 @@
 import type { Status } from '../../types';
 import { ObjectStoreName } from '../../metadata';
 import { getStatusInternal, statusCache } from '../../internal';
-import { requestTransaction } from '../requestTransaction';
+import { getTransactionController } from '../TransactionController';
 
 
 /**
@@ -16,7 +16,7 @@ export function loadStatus(id: number): Promise<Status | null> {
 	const { promise, resolve, reject } = Promise.withResolvers<Status | null>();
 	statusCache.set(id, promise);
 
-	requestTransaction([ObjectStoreName.STATUS], 'readonly')
+	getTransactionController().requestTransaction([ObjectStoreName.STATUS], 'readonly')
 		.then((transaction) => {
 			getStatusInternal(transaction, id)
 				.then(resolve)

@@ -3,6 +3,8 @@ export {
 	SaveType,
 	type SaveAction,
 
+	requestDBIdleCallback,
+
 	ChangeEntityType,
 
 	LiveTask,

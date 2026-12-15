@@ -3,6 +3,7 @@ export { SaveType, type SaveAction } from './SaveAction';
 
 export { ChangeEntityType } from './types';
 export { noticeImport } from './liveAccessManager';
+export { requestDBIdleCallback } from './requestDBIdleCallback';
 
 export { LiveTask } from './LiveTask';
 export { LiveStatusForTask } from './LiveStatusForTask';

@@ -4,7 +4,7 @@ import { createImageHash } from 'utils/createImageHash';
 import { ObjectStoreName } from '../../metadata';
 
 import { SaveType, type SaveAction } from '../SaveAction';
-import { requestTransaction } from '../requestTransaction';
+import { getTransactionController } from '../TransactionController';
 
 import {
 	saveTask,
@@ -52,7 +52,7 @@ export async function save(actions: readonly SaveAction[]): Promise<void> {
 	}
 
 	const objectStores = gatherTransactionRequirements(actions);
-	const transaction = await requestTransaction(objectStores, 'readwrite');
+	const transaction = await getTransactionController().requestTransaction(objectStores, 'readwrite');
 
 	for (const action of actions) {
 		if (action.type === SaveType.TASK) {

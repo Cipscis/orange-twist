@@ -5,7 +5,7 @@ import type { Day } from '../../types';
 import { ObjectStoreName } from '../../metadata';
 import { getAllDaysInternal } from '../../internal';
 
-import { requestTransaction } from '../requestTransaction';
+import { getTransactionController } from '../TransactionController';
 
 /**
  * Loads data from all days, sorted chronologically.
@@ -13,7 +13,7 @@ import { requestTransaction } from '../requestTransaction';
  * Renders an alert to the UI if loading fails.
  */
 export async function loadAllDays(): Promise<Day[]> {
-	const transaction = await requestTransaction([ObjectStoreName.DAY], 'readonly');
+	const transaction = await getTransactionController().requestTransaction([ObjectStoreName.DAY], 'readonly');
 
 	try {
 		const days = await getAllDaysInternal(transaction);
