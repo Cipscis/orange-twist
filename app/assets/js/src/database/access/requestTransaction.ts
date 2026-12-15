@@ -104,7 +104,6 @@ export async function requestTransaction(
 }
 
 let loaded = false;
-let trackPageLoadController: AbortController;
 /**
  * Queue up tracking the initial page load, but only track it if no more database transactions begin after a set timeframe.
  */
@@ -112,24 +111,12 @@ function tryTrackPageLoad() {
 	if (loaded) {
 		return;
 	}
+	loaded = true;
 
-	if (trackPageLoadController) {
-		trackPageLoadController.abort();
-	}
-	trackPageLoadController = new AbortController();
-	const { signal } = trackPageLoadController;
-
-	const dbLoadComplete = performance.now();
-	let paintComplete: DOMHighResTimeStamp;
+	performance.mark('Page load database transactions complete');
 	requestAnimationFrame(() => queueMacrotask(() => {
-		paintComplete = performance.now();
+		performance.mark('Page load complete');
 	}));
-	const timeout = setTimeout(() => {
-		performance.mark('Page load database transactions complete', { startTime: dbLoadComplete });
-		performance.mark('Page load complete', { startTime: paintComplete });
-		loaded = true;
-	}, 100);
-	signal.addEventListener('abort', () => clearTimeout(timeout));
 }
 
 /**
