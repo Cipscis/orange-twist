@@ -7,6 +7,7 @@ import {
 import {
 	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from 'preact/hooks';
@@ -26,6 +27,7 @@ import {
 	registerKeyboardShortcut,
 	useKeyboardShortcut,
 } from 'registers/keyboard-shortcuts';
+import { requestDBIdleCallback } from 'database';
 
 import type { DefaultsFor } from 'utils/DefaultsFor';
 import { useDevEnhancements } from './useDevEnhancements';
@@ -79,10 +81,24 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 		...props,
 	};
 
+	const [loading, setLoading] = useState(true);
+	useEffect(() => {
+		const controller = new AbortController();
+		const { signal } = controller;
+
+		requestDBIdleCallback(() => setLoading(false), { signal });
+
+		return () => controller.abort();
+	}, []);
+
 	// Scroll to first open day when initial loading is complete
 	const hasDoneInitialScroll = useRef(false);
-	useEffect(() => {
-		if (hasDoneInitialScroll.current || !scrollToActiveDay) {
+	useLayoutEffect(() => {
+		if (
+			loading ||
+			hasDoneInitialScroll.current ||
+			!scrollToActiveDay
+		) {
 			return;
 		}
 
@@ -95,7 +111,7 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 		const maxAttempts = maxTime / delay;
 		let counter = 0;
 
-		const interval = setInterval(() => {
+		const tryScrollToDay = () => {
 			const firstOpenDay = document.querySelector('.js-day:open');
 			if (!firstOpenDay) {
 				counter += 1;
@@ -103,6 +119,8 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 					controller.abort();
 				}
 
+				const timeout = setTimeout(tryScrollToDay, delay);
+				signal.addEventListener('abort', () => clearTimeout(timeout));
 				return;
 			}
 
@@ -111,11 +129,12 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 			});
 			hasDoneInitialScroll.current = true;
 			controller.abort();
-		}, delay);
-		signal.addEventListener('abort', () => clearInterval(interval));
+		};
+
+		tryScrollToDay();
 
 		return () => controller.abort();
-	}, [scrollToActiveDay]);
+	}, [loading, scrollToActiveDay]);
 
 	useCommandDataSave();
 	useCommandDataExport();
@@ -193,6 +212,9 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 
 		<div
 			class="orange-twist"
+			style={{
+				display: loading ? 'none' : undefined,
+			}}
 		>
 			<ToolDrawer side={ToolDrawerPlacement.LEFT}>
 				{
