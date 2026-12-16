@@ -120,7 +120,7 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 				}
 
 				const timeout = setTimeout(tryScrollToDay, delay);
-				signal.addEventListener('abort', () => clearInterval(timeout));
+				signal.addEventListener('abort', () => clearTimeout(timeout));
 				return;
 			}
 
