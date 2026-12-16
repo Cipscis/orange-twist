@@ -169,11 +169,11 @@ describe('OrangeTwist', () => {
 		} satisfies DayTask);
 	});
 
-	test('renders a back button if passed a "backButton" prop', () => {
-		const { queryByRole, rerender } = render(<OrangeTwist />);
+	test('renders a back button if passed a "backButton" prop', async () => {
+		const { queryByRole, findByRole, rerender } = render(<OrangeTwist />);
 		expect(queryByRole('link', { name: 'Back' })).not.toBeInTheDocument();
 
 		rerender(<OrangeTwist backButton />);
-		expect(queryByRole('link', { name: 'Back' })).toBeInTheDocument();
+		expect(await findByRole('link', { name: 'Back' })).toBeInTheDocument();
 	});
 });
