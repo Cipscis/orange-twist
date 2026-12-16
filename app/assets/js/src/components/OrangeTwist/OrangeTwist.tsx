@@ -26,6 +26,7 @@ import {
 	registerKeyboardShortcut,
 	useKeyboardShortcut,
 } from 'registers/keyboard-shortcuts';
+import { requestDBIdleCallback } from 'database';
 
 import type { DefaultsFor } from 'utils/DefaultsFor';
 import { useDevEnhancements } from './useDevEnhancements';
@@ -78,6 +79,16 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 		...defaultProps,
 		...props,
 	};
+
+	const [loading, setLoading] = useState(true);
+	useEffect(() => {
+		const controller = new AbortController();
+		const { signal } = controller;
+
+		requestDBIdleCallback(() => setLoading(false), { signal });
+
+		return () => controller.abort();
+	}, []);
 
 	// Scroll to first open day when initial loading is complete
 	const hasDoneInitialScroll = useRef(false);
@@ -193,6 +204,9 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 
 		<div
 			class="orange-twist"
+			style={{
+				display: loading ? 'none' : undefined,
+			}}
 		>
 			<ToolDrawer side={ToolDrawerPlacement.LEFT}>
 				{
