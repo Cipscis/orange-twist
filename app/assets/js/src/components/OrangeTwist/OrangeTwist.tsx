@@ -7,6 +7,7 @@ import {
 import {
 	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from 'preact/hooks';
@@ -92,8 +93,12 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 
 	// Scroll to first open day when initial loading is complete
 	const hasDoneInitialScroll = useRef(false);
-	useEffect(() => {
-		if (hasDoneInitialScroll.current || !scrollToActiveDay) {
+	useLayoutEffect(() => {
+		if (
+			loading ||
+			hasDoneInitialScroll.current ||
+			!scrollToActiveDay
+		) {
 			return;
 		}
 
@@ -106,7 +111,7 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 		const maxAttempts = maxTime / delay;
 		let counter = 0;
 
-		const interval = setInterval(() => {
+		const tryScrollToDay = () => {
 			const firstOpenDay = document.querySelector('.js-day:open');
 			if (!firstOpenDay) {
 				counter += 1;
@@ -114,6 +119,8 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 					controller.abort();
 				}
 
+				const timeout = setTimeout(tryScrollToDay, delay);
+				signal.addEventListener('abort', () => clearInterval(timeout));
 				return;
 			}
 
@@ -122,11 +129,12 @@ export function OrangeTwist(props: OrangeTwistProps): JSX.Element {
 			});
 			hasDoneInitialScroll.current = true;
 			controller.abort();
-		}, delay);
-		signal.addEventListener('abort', () => clearInterval(interval));
+		};
+
+		tryScrollToDay();
 
 		return () => controller.abort();
-	}, [scrollToActiveDay]);
+	}, [loading, scrollToActiveDay]);
 
 	useCommandDataSave();
 	useCommandDataExport();
