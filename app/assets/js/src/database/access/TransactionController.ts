@@ -1,4 +1,4 @@
-import { queueMacrotask } from 'utils/queueMacrotask';
+import { nextPaint } from 'dev/profiling';
 
 import { getDatabase } from '../utils';
 import type { ObjectStoreName } from '../metadata';
@@ -19,8 +19,6 @@ class TransactionController extends EventTarget {
 	/** When the current transaction group started */
 	#transactionGroupStart: null | DOMHighResTimeStamp;
 
-	#loaded: boolean;
-
 	constructor() {
 		super();
 
@@ -34,8 +32,6 @@ class TransactionController extends EventTarget {
 		this.#transactionGroupTotal = 0;
 
 		this.#transactionGroupStart = null;
-
-		this.#loaded = false;
 	}
 
 	/**
@@ -165,33 +161,11 @@ class TransactionController extends EventTarget {
 	}
 
 	/**
-	 * Track the completion of page load database transactions, and the page load itself on the next paint.
-	 *
-	 * Does nothing if page load has already been tracked.
-	 */
-	#tryTrackPageLoad() {
-		if (this.#loaded) {
-			return;
-		}
-		this.#loaded = true;
-
-		performance.mark('Page load database transactions complete');
-		requestAnimationFrame(() => queueMacrotask(() => {
-			performance.mark('Page load complete');
-		}));
-	}
-
-	/**
 	 * If there are no active transactions, dispatches a `transactionGroupComplete` event.
 	 */
 	#tryDispatchTransactionGroupCompleteEvent() {
 		if (this.#activeTransactionCount !== 0) {
 			return;
-		}
-
-		// TODO: JSDOM blows up on performance.mark, and providing a mock doesn't seem to work
-		if (__IS_DEV__) {
-			this.#tryTrackPageLoad();
 		}
 
 		this.idle = true;
@@ -207,10 +181,17 @@ class TransactionController extends EventTarget {
 		if (this.#transactionGroupStart === null) {
 			return;
 		}
+		const endTime = performance.now();
+
+		console.timeStamp(`Transaction group (${this.#transactionGroupTotal}) end`, endTime);
+		nextPaint().then(() => {
+			console.timeStamp(`Post transaction group (${this.#transactionGroupTotal}) end paint`);
+		});
+
 		console.timeStamp(
 			`Transaction group (${this.#transactionGroupTotal})`,
 			this.#transactionGroupStart,
-			undefined,
+			endTime,
 			'IDB Transaction Groups',
 			'Orange Twist',
 		);
