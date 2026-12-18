@@ -183,13 +183,14 @@ class TransactionController extends EventTarget {
 		}
 		const endTime = performance.now();
 
-		console.timeStamp(`Transaction group (${this.#transactionGroupTotal}) end`, endTime);
+		const total = this.#transactionGroupTotal;
+		console.timeStamp(`Transaction group (${total}) end`, endTime);
 		nextPaint().then(() => {
-			console.timeStamp(`Post transaction group (${this.#transactionGroupTotal}) end paint`);
+			console.timeStamp(`Post transaction group (${total}) end paint`);
 		});
 
 		console.timeStamp(
-			`Transaction group (${this.#transactionGroupTotal})`,
+			`Transaction group (${total})`,
 			this.#transactionGroupStart,
 			endTime,
 			'IDB Transaction Groups',
