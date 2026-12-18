@@ -1,6 +1,7 @@
 export { measureSync } from './measureSync';
 export { measureAsync } from './measureAsync';
 export { measureAction } from './measureAction';
+export { nextPaint } from './nextPaint';
 
 // Definition copied from https://developer.chrome.com/docs/devtools/performance/extension
 
