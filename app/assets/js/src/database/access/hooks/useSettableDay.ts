@@ -17,6 +17,7 @@ import { loadDay } from '../load';
 import { ChangeEntityType, ChangeType } from '../types';
 import { addChangeListener } from '../liveAccessManager';
 import { SaveType } from '../SaveAction';
+import { requestDBIdleCallback } from '../requestDBIdleCallback';
 
 /**
  * Attempts to load a specified day immediately, and reloads it if it is changed in the database. Provides a {@linkcode UseSettableLiveDataResult} representing the state of that loading operation, also providing a setter method and the state of any set operation.
@@ -65,7 +66,7 @@ export function useSettableDay(dayId: number): UseSettableLiveDataResult<Day> {
 					addChangeListener(
 						ChangeType.DELETE,
 						changeEntity,
-						() => getData(),
+						() => requestDBIdleCallback(getData, { priority: 'low' }),
 						{ signal },
 					);
 				}

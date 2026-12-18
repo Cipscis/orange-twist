@@ -5,6 +5,7 @@ import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 
 import { loadTemplateByAlias } from './load';
+import { requestDBIdleCallback } from './requestDBIdleCallback';
 
 /**
  * Provides live access to a template, specified by its alias.
@@ -48,7 +49,7 @@ export class LiveAliasedTemplate extends LiveData<Template> {
 						addChangeListener(
 							ChangeType.DELETE,
 							changeEntity,
-							getData,
+							() => requestDBIdleCallback(getData, { priority: 'low' }),
 							{ signal },
 						);
 					}

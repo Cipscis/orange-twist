@@ -10,6 +10,7 @@ import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 import { SaveType } from './SaveAction';
 import { loadTemplate } from './load';
+import { requestDBIdleCallback } from './requestDBIdleCallback';
 
 /**
  * Provides live access to a settable template.
@@ -58,7 +59,7 @@ export class SettableLiveTemplate extends SettableLiveData<Template> {
 					addChangeListener(
 						ChangeType.DELETE,
 						changeEntity,
-						() => getData(),
+						() => requestDBIdleCallback(getData, { priority: 'low' }),
 						{ signal },
 					);
 				}

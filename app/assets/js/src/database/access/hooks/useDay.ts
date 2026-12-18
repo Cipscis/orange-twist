@@ -13,6 +13,7 @@ import type { Day } from '../../types';
 import { loadDay } from '../load';
 import { ChangeEntityType, ChangeType } from '../types';
 import { addChangeListener } from '../liveAccessManager';
+import { requestDBIdleCallback } from '../requestDBIdleCallback';
 
 /**
  * Attempts to load a specified day immediately, and reloads it if it is changed in the database. Provides an {@linkcode AsyncActionState} representing the state of that loading operation.
@@ -54,7 +55,7 @@ export function useDay(dayId: number): AsyncActionState<Day> {
 						addChangeListener(
 							ChangeType.DELETE,
 							changeEntity,
-							() => getData(),
+							() => requestDBIdleCallback(getData, { priority: 'low' }),
 							{ signal },
 						);
 					}

@@ -9,6 +9,7 @@ import {
 	loadStatusForTask,
 	loadStatus,
 } from './load';
+import { requestDBIdleCallback } from './requestDBIdleCallback';
 
 /**
  * Provides live access to a task's status, derived from its canonical day task.
@@ -61,7 +62,7 @@ export class LiveStatusForTask extends LiveData<Status> {
 						addChangeListener(
 							ChangeType.DELETE,
 							dayTaskChangeEntity,
-							getData,
+							() => requestDBIdleCallback(getData, { priority: 'low' }),
 							{ signal },
 						);
 					}
