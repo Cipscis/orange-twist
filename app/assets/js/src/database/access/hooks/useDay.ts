@@ -55,7 +55,7 @@ export function useDay(dayId: number): AsyncActionState<Day> {
 						addChangeListener(
 							ChangeType.DELETE,
 							changeEntity,
-							() => requestDBIdleCallback(getData, { priority: 'low' }),
+							() => requestDBIdleCallback(getData, { signal, priority: 'low' }),
 							{ signal },
 						);
 					}

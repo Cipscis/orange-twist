@@ -66,7 +66,7 @@ export function useSettableDay(dayId: number): UseSettableLiveDataResult<Day> {
 					addChangeListener(
 						ChangeType.DELETE,
 						changeEntity,
-						() => requestDBIdleCallback(getData, { priority: 'low' }),
+						() => requestDBIdleCallback(getData, { signal, priority: 'low' }),
 						{ signal },
 					);
 				}

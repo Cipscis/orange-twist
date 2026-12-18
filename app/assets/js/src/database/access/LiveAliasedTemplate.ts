@@ -49,7 +49,7 @@ export class LiveAliasedTemplate extends LiveData<Template> {
 						addChangeListener(
 							ChangeType.DELETE,
 							changeEntity,
-							() => requestDBIdleCallback(getData, { priority: 'low' }),
+							() => requestDBIdleCallback(getData, { signal, priority: 'low' }),
 							{ signal },
 						);
 					}

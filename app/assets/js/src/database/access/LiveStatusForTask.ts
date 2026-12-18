@@ -62,7 +62,7 @@ export class LiveStatusForTask extends LiveData<Status> {
 						addChangeListener(
 							ChangeType.DELETE,
 							dayTaskChangeEntity,
-							() => requestDBIdleCallback(getData, { priority: 'low' }),
+							() => requestDBIdleCallback(getData, { signal, priority: 'low' }),
 							{ signal },
 						);
 					}

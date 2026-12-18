@@ -59,7 +59,7 @@ export class SettableLiveTemplate extends SettableLiveData<Template> {
 					addChangeListener(
 						ChangeType.DELETE,
 						changeEntity,
-						() => requestDBIdleCallback(getData, { priority: 'low' }),
+						() => requestDBIdleCallback(getData, { signal, priority: 'low' }),
 						{ signal },
 					);
 				}
