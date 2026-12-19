@@ -6,6 +6,7 @@ import type { Task } from '../types';
 import { ChangeEntityType, ChangeType } from './types';
 import { addChangeListener } from './liveAccessManager';
 import { loadTask } from './load';
+import { requestDBIdleCallback } from './requestDBIdleCallback';
 
 /**
  * Provides live access to a task.
@@ -49,7 +50,7 @@ export class LiveTask extends LiveData<Task> {
 						addChangeListener(
 							ChangeType.DELETE,
 							changeEntity,
-							getData,
+							() => requestDBIdleCallback(getData, { signal, priority: 'low' }),
 							{ signal },
 						);
 					}

@@ -97,15 +97,15 @@ class TransactionController extends EventTarget {
 		transaction.addEventListener('complete', () => this.#trackTransactionComplete(transaction, startTransaction));
 		transaction.addEventListener('abort', () => this.#trackTransactionAbort(transaction, startTransaction));
 
-		// Clean up requested information
-		this.#transactionPromise = null;
-		this.#requestedMode = 'readonly';
-		this.#requestedObjectStores.clear();
-
 		this.#trackTransactionWaitPeriod(
 			startWait,
 			startTransaction,
 		);
+
+		// Clean up requested information
+		this.#transactionPromise = null;
+		this.#requestedMode = 'readonly';
+		this.#requestedObjectStores.clear();
 
 		return transaction;
 	}
