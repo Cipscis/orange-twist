@@ -16,6 +16,7 @@ export interface StrMatchOptions {
 
 	/**
 	 * Whether or not to allow partial matches, e.g. if "te" should match "test" or not.
+	 * @default true
 	 */
 	allowPartial?: boolean;
 }
@@ -27,7 +28,7 @@ const defaultOptions: DefaultsFor<StrMatchOptions> = {
 };
 
 /**
- * Check if a containing string contains a specified query string.
+ * Check how a reference string compares to a specified query string.
  *
  * @example
  * ```typescript
@@ -39,9 +40,12 @@ const defaultOptions: DefaultsFor<StrMatchOptions> = {
  *
  * strMatch('this is a Test', 'test', { ignoreCase: true });
  * // true
+ *
+ * strMatch('test', 'Test', { allowPartial: false, ignoreCase: true });
+ * // true
  */
 export function strMatch(
-	containingString: string,
+	referenceString: string,
 	queryString: string,
 	options?: StrMatchOptions,
 ): boolean {
@@ -50,21 +54,91 @@ export function strMatch(
 		...options,
 	};
 
-	const { allowPartial } = fullOptions;
+	if (fullOptions.allowPartial) {
+		return partialStrMatch(
+			referenceString,
+			queryString,
+			fullOptions,
+		);
+	}
 
-	const [container, query] = applyStrMatchOptions(
-		containingString,
+	return fullStrMatch(
+		referenceString,
 		queryString,
 		fullOptions,
 	);
+}
 
-	if (allowPartial) {
-		return container.includes(query);
+/**
+ * Check if a query string matches part of a containing string.
+ */
+function partialStrMatch(
+	containingString: string,
+	queryString: string,
+	options: Required<StrMatchOptions>,
+): boolean {
+	const [container, query] = applyStrMatchOptions(
+		containingString,
+		queryString,
+		options,
+	);
+
+	return container.includes(query);
+}
+
+/**
+ * Check if a query string matches exactly a full reference string.
+ */
+function fullStrMatch(
+	referenceString: string,
+	queryString: string,
+	options: Required<StrMatchOptions>,
+): boolean {
+	const localeCompareOptions: Intl.CollatorOptions = {
+		usage: 'search',
+		sensitivity: getSensitivity(options),
+	};
+
+	return referenceString.localeCompare(
+		queryString,
+		'en',
+		localeCompareOptions,
+	) === 0;
+}
+
+/**
+ * Convert a {@linkcode StrMatchOptions} into a `sensitivity` value for use with {@linkcode Intl.CollatorOptions}.
+ */
+function getSensitivity(
+	options: Required<StrMatchOptions>
+): Required<Intl.CollatorOptions>['sensitivity'] {
+	const {
+		ignoreCase,
+		ignoreDiacritics,
+	} = options;
+
+	if (ignoreCase) {
+		if (ignoreDiacritics) {
+			return 'base';
+		} else {
+			return 'accent';
+		}
 	} else {
-		return container === query;
+		if (ignoreDiacritics) {
+			return 'case';
+		} else {
+			return 'variant';
+		}
 	}
 }
 
+/**
+ * Transform a `containingString` and `queryString` according to a provided set of {@linkcode StrMatchOptions}, to allow for a `String.prototype.includes` comparison.
+ *
+ * If `ignoreCase` is true then both strings are converted to lowercase.
+ *
+ * If `ignoreDiacritics` is true then diacritics are removed from both strings.
+ */
 function applyStrMatchOptions(
 	containingString: string,
 	queryString: string,
