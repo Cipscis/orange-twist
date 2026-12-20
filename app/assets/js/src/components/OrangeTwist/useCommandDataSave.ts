@@ -45,6 +45,10 @@ export function useCommandDataSave(): void {
 
 			ui.alert('Saving...', { id, duration: null, loading: true });
 
+			const controller = new AbortController();
+			const { signal } = controller;
+			window.addEventListener('beforeunload', (e) => e.preventDefault(), { signal });
+
 			try {
 				await save(saveActions);
 				ui.alert('Saved', {
@@ -59,6 +63,7 @@ export function useCommandDataSave(): void {
 				});
 				console.error(e);
 			}
+			controller.abort();
 		},
 		[]
 	);
