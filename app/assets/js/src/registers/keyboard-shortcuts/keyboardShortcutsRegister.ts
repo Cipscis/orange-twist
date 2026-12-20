@@ -1,7 +1,7 @@
 // Type-only import to make symbol available to JSDoc
 import type { registerKeyboardShortcut } from './registerKeyboardShortcut';
 
-import { getDeepActiveElement } from 'utils';
+import { getDeepActiveElement, strMatch } from 'utils';
 
 import type { KeyCombo, KeyboardShortcutInfo } from './types';
 import type { KeyboardShortcutName } from './types';
@@ -18,11 +18,15 @@ export const keyboardShortcutsRegister = new Map<KeyboardShortcutName, KeyboardS
  */
 function keyComboWasPressed(keyCombo: KeyCombo, e: KeyboardEvent): boolean {
 	// Use a case-insensitive comparison
-	// TODO: Should I use strMatch for this, and perhaps refactor it?
-	const keyMatches = keyCombo.key.localeCompare(e.key, 'en', {
-		usage: 'search',
-		sensitivity: 'accent',
-	}) === 0;
+	const keyMatches = strMatch(
+		e.key,
+		keyCombo.key,
+		{
+			ignoreCase: true,
+			ignoreDiacritics: true,
+			allowPartial: false,
+		},
+	);
 
 	if (!keyMatches) {
 		return false;
