@@ -4,6 +4,7 @@ export const KeyboardShortcutName = {
 	COMMAND_PALETTE_OPEN: 'Open command palette',
 
 	DATA_SAVE: 'Save data',
+	DATA_EXPORT: 'Export data',
 
 	KEYBOARD_SHORTCUTS_MODAL_OPEN: 'Open keyboard shortcuts modal',
 
