@@ -25,6 +25,7 @@ export function useCommandDataSave(): void {
 		[{
 			key: 's',
 			ctrl: true,
+			shift: false,
 		}],
 	);
 

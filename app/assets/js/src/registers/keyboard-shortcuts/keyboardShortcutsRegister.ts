@@ -1,7 +1,7 @@
 // Type-only import to make symbol available to JSDoc
 import type { registerKeyboardShortcut } from './registerKeyboardShortcut';
 
-import { getDeepActiveElement } from 'utils';
+import { getDeepActiveElement, strMatch } from 'utils';
 
 import type { KeyCombo, KeyboardShortcutInfo } from './types';
 import type { KeyboardShortcutName } from './types';
@@ -17,7 +17,18 @@ export const keyboardShortcutsRegister = new Map<KeyboardShortcutName, KeyboardS
  * Check if a specific key combo was pressed.
  */
 function keyComboWasPressed(keyCombo: KeyCombo, e: KeyboardEvent): boolean {
-	if (keyCombo.key !== e.key) {
+	// Use a case-insensitive comparison
+	const keyMatches = strMatch(
+		e.key,
+		keyCombo.key,
+		{
+			ignoreCase: true,
+			ignoreDiacritics: true,
+			allowPartial: false,
+		},
+	);
+
+	if (!keyMatches) {
 		return false;
 	}
 
