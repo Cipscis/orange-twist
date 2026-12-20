@@ -112,6 +112,8 @@ These dependencies are used when working on the project locally.
 
 	* [@testing-library/jest-dom](https://testing-library.com/docs/ecosystem-jest-dom/): Utilities for DOM tests using Jest
 
+	* [@testing-library/dom](https://github.com/testing-library/dom-testing-library): A required peer dependency of `@testing-library/jest-dom`.
+
 	* [@testing-library/user-event](https://testing-library.com/docs/user-event/intro/): Utilities for simulating user interaction during tests
 
 	* [jsdom-testing-mocks](https://www.npmjs.com/package/jsdom-testing-mocks): Mocks some browser APIs that aren't implemented in jsdom
