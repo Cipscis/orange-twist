@@ -17,7 +17,14 @@ export const keyboardShortcutsRegister = new Map<KeyboardShortcutName, KeyboardS
  * Check if a specific key combo was pressed.
  */
 function keyComboWasPressed(keyCombo: KeyCombo, e: KeyboardEvent): boolean {
-	if (keyCombo.key !== e.key) {
+	// Use a case-insensitive comparison
+	// TODO: Should I use strMatch for this, and perhaps refactor it?
+	const keyMatches = keyCombo.key.localeCompare(e.key, 'en', {
+		usage: 'search',
+		sensitivity: 'accent',
+	}) === 0;
+
+	if (!keyMatches) {
 		return false;
 	}
 
