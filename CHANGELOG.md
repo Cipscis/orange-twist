@@ -11,6 +11,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 * The tool drawer tabs are now significantly wider on mobile, making them easier to tap
 * When Orange Twist only has a few days, the main page will no longer incorrectly put some of them in the "Previous days" section.
 
+### Added
+
+* A new "Ctrl + Shift + S" keyboard shortcut will save a backup to disk.
+
 ### Changed
 
 * Redesigned the database
