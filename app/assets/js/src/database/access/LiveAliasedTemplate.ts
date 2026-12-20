@@ -1,4 +1,5 @@
 import { AsyncActionStateType, LiveData } from 'utils/asyncAction';
+import { measureAction } from 'dev/profiling';
 
 import type { Template } from '../types';
 import { ChangeEntityType, ChangeType } from './types';
@@ -56,5 +57,7 @@ export class LiveAliasedTemplate extends LiveData<Template> {
 				},
 			}
 		);
+
+		measureAction(`template by alias ${templateAlias}`, this);
 	}
 }
