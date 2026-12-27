@@ -49,7 +49,7 @@ export function Help(): JSX.Element {
 
 				<h3 id="privacy-first">Privacy First</h3>
 
-				<p>Orange Twist is designed with privacy in mind. No data you enter into Orange Twist will be sent to any remote server, it all gets saved directly on your computer in your web browser's "local storage". Your changes are saved automatically as you work.</p>
+				<p>Orange Twist is designed with privacy in mind. No data you enter into Orange Twist will be sent to any remote server, it all gets saved directly on your computer via your web browser's IndexedDB API. Your changes are saved automatically as you work.</p>
 
 				<p>Because of this, Orange Twist is best used on a single computer where you have secure access. If you need to use it across multiple devices, you can export and import your data in JSON format via the <a href="#command-palette">command palette</a>.</p>
 
@@ -88,13 +88,13 @@ export function Help(): JSX.Element {
 			<UnfinishedTaskList />
 
 			<div class="content">
-				<p>Although they can exist on their own, tasks are designed to be added against each day when you work on them.</p>
+				<p>Tasks are designed to be added against each day when you work on them. When you update a task's status, it will be recorded against the day it was worked on.</p>
 
-				<p>Like <a href="#notes">notes</a>, tasks' names can also use Markdown. Tasks also have a status, and keep track of the status they had on each day they were worked on.</p>
+				<p>Like <a href="#notes">notes</a>, tasks' names can also use Markdown.</p>
 
-				<p>On a task's detail page, you can view and edit a task's notes and its daily statuses.</p>
+				<p>On a task's detail page, you can view and edit a task's notes and statuses for each day.</p>
 
-				<p>On <a href="/">Orange Twist's main page</a>, tasks are organised at the bottom into open and completed tasks. You can add an existing task to your current day by selecting a status for it in the open tasks list, or by going to its detail view and using the "Add day" button.</p>
+				<p>On <a href="/">Orange Twist's main page</a>, tasks are organised at the bottom into unfinished and completed tasks. You can add an existing task to a specific day by using the "Add existing task" button for a particular day, or by going to its detail view and using the "Add day" button. If you select a status for a task in the unfinished tasks list, it will be added to the current day automatically.</p>
 
 				<h3 id="notes">Notes</h3>
 

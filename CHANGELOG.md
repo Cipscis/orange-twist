@@ -7,6 +7,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Fixed
 
 * The Help page no longer immediately scrolls down to where the current day is rendered
+* Updated some outdated Help page content
 * Saving a note with the keyboard will no longer sometimes attempt to save twice
 * The tool drawer tabs are now significantly wider on mobile, making them easier to tap
 * When Orange Twist only has a few days, the main page will no longer incorrectly put some of them in the "Previous days" section.
