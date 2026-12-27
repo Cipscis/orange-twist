@@ -167,6 +167,7 @@ export function StatusPickerSync(props: StatusPickerSyncProps): JSX.Element | nu
 		<StatusButton
 			status={status}
 			onStatusSelect={enterChangeMode}
+			variant={ButtonVariant.PRIMARY}
 			title={`${status.name} (click to edit)`}
 		/>
 
@@ -194,6 +195,7 @@ export function StatusPickerSync(props: StatusPickerSyncProps): JSX.Element | nu
 									<StatusButton
 										status={taskStatus}
 										onStatusSelect={onStatusSelectWrapper}
+										variant={ButtonVariant.SECONDARY}
 									/>
 								</li>
 							))}
