@@ -33,15 +33,3 @@ export { useCloseWatcher } from './useCloseWatcher';
 export { useViewTransition } from './useViewTransition';
 
 export { CSSKeyframes } from './CSSKeyframes';
-
-export type { DeepPartial } from './DeepPartial';
-export type { DefaultsFor } from './DefaultsFor';
-export type { EnumTypeOf } from './EnumTypeOf';
-export type { ExpandType } from './ExpandType';
-export type { ImmutableKeys } from './ImmutableKeys';
-export type { KeysOfUnion } from './KeysOfUnion';
-export type { MutableKeys } from './MutableKeys';
-export type { MutableKeysOfUnion } from './MutableKeysOfUnion';
-export type { OptionalExcept } from './OptionalExcept';
-export type { StringWithAutocomplete } from './StringWithAutocomplete';
-export type { WithOptional } from './WithOptional';

@@ -1,8 +1,9 @@
-import {
-	getIdbRequestPromise,
-	type ExpandType,
-	type WithOptional,
-} from 'utils';
+import type {
+	ExpandType,
+	WithOptional,
+} from 'twirly-types';
+
+import { getIdbRequestPromise } from 'utils';
 
 import { ObjectStoreName } from '../metadata';
 import type { DatabaseData, Image } from '../types';

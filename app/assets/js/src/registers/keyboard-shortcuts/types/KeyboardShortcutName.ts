@@ -1,4 +1,4 @@
-import type { EnumTypeOf } from 'utils';
+import type { EnumTypeOf } from 'twirly-types';
 
 export const KeyboardShortcutName = {
 	COMMAND_PALETTE_OPEN: 'Open command palette',

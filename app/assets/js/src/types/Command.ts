@@ -1,4 +1,4 @@
-import type { EnumTypeOf } from 'utils';
+import type { EnumTypeOf } from 'twirly-types';
 import type { SaveAction } from 'database';
 
 export const Command = {

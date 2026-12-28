@@ -1,4 +1,4 @@
-import type { EnumTypeOf } from './EnumTypeOf';
+import type { EnumTypeOf } from 'twirly-types';
 
 /**
  * Names of CSS animations defined using `@keyframes` in `base/animation/_index.scss`.

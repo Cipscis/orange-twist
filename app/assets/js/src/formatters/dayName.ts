@@ -1,4 +1,4 @@
-import type { ExpandType } from 'utils';
+import type { ExpandType } from 'twirly-types';
 import type { Day } from 'database';
 
 /**

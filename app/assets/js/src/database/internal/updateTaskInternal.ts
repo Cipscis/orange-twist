@@ -1,7 +1,8 @@
+import type { OptionalExcept } from 'twirly-types';
+
 import {
 	getIdbRequestPromise,
 	getIterableCursor,
-	type OptionalExcept,
 } from 'utils';
 
 import { ObjectStoreName } from '../metadata';

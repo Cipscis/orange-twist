@@ -1,4 +1,4 @@
-import type { DefaultsFor } from './DefaultsFor';
+import type { DefaultsFor } from 'twirly-types';
 
 export interface RequestAsyncCallbackOptions {
 	/**

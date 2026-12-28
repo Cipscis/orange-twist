@@ -1,4 +1,5 @@
-import type { EnumTypeOf } from 'utils';
+import type { EnumTypeOf } from 'twirly-types';
+
 export const AccordionScrollBehaviour = {
 	/** Allow the browser to automatically determine scroll behaviour. */
 	AUTO: 'auto',

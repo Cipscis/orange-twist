@@ -1,4 +1,6 @@
-import { getIdbRequestPromise, type ExpandType } from 'utils';
+import type { ExpandType } from 'twirly-types';
+
+import { getIdbRequestPromise } from 'utils';
 
 import { ObjectStoreName } from '../metadata';
 import type { Day } from '../types';

@@ -1,6 +1,6 @@
 import { h, render } from 'preact';
 
-import type { EnumTypeOf } from 'utils';
+import type { EnumTypeOf } from 'twirly-types';
 
 import { ModalPrompt } from './ModalPrompt';
 

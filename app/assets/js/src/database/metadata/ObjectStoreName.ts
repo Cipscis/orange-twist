@@ -1,4 +1,4 @@
-import type { EnumTypeOf } from 'utils/EnumTypeOf';
+import type { EnumTypeOf } from 'twirly-types';
 
 /**
  * The names of object stores within Orange Twist's IndexedDB database.

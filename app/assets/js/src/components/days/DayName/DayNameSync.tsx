@@ -4,7 +4,8 @@ import {
 	type JSX,
 } from 'preact';
 
-import type { ExpandType } from 'utils';
+import type { ExpandType } from 'twirly-types';
+
 import type { Day } from 'database';
 
 import { formatDayName } from 'formatters/dayName';

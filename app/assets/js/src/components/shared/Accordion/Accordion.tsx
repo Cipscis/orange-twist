@@ -10,7 +10,7 @@ import {
 	useState,
 } from 'preact/hooks';
 
-import type { DefaultsFor } from 'utils/DefaultsFor';
+import type { DefaultsFor } from 'twirly-types';
 
 import { AccordionScrollBehaviour } from './AccordionScrollBehaviour';
 import { useAccordionScrollBehaviour } from './useAccordionScrollBehaviour';

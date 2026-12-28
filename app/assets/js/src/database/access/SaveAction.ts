@@ -1,4 +1,4 @@
-import type { EnumTypeOf, ExpandType } from 'utils';
+import type { EnumTypeOf, ExpandType } from 'twirly-types';
 
 import type {
 	Day,

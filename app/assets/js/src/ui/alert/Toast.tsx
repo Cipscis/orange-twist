@@ -5,8 +5,9 @@ import {
 	useRef,
 } from 'preact/hooks';
 
+import type { DefaultsFor } from 'twirly-types';
+
 import {
-	type DefaultsFor,
 	animate,
 	CSSKeyframes,
 } from 'utils';

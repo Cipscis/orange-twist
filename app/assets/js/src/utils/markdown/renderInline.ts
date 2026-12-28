@@ -1,4 +1,5 @@
-import type { DefaultsFor } from 'utils/DefaultsFor';
+import type { DefaultsFor } from 'twirly-types';
+
 import { render, type RenderOptions } from './render';
 
 export type RenderInlineOptions = Pick<

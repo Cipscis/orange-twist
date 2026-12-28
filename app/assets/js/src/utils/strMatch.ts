@@ -1,4 +1,5 @@
-import type { DefaultsFor } from './DefaultsFor';
+import type { DefaultsFor } from 'twirly-types';
+
 import { removeDiacritics } from './removeDiacritics';
 
 export interface StrMatchOptions {

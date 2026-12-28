@@ -1,7 +1,7 @@
 import type {
 	DefaultsFor,
 	ExpandType,
-} from 'utils';
+} from 'twirly-types';
 import type { ToastProps } from './Toast';
 import {
 	getNextId,

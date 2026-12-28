@@ -1,5 +1,7 @@
-import type { EnumTypeOf } from 'utils/EnumTypeOf';
-import type { MutableKeysOfUnion } from 'utils/MutableKeysOfUnion';
+import type {
+	EnumTypeOf,
+	MutableKeysOfUnion,
+} from 'twirly-types';
 
 import type { DatabaseData } from '../types';
 import { ObjectStoreName } from '../metadata';

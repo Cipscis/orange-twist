@@ -1,4 +1,5 @@
-import type { DefaultsFor } from 'utils/DefaultsFor';
+import type { DefaultsFor } from 'twirly-types';
+
 import { nextFrame } from 'utils/nextFrame';
 
 import type { AsyncAction } from './AsyncAction';
