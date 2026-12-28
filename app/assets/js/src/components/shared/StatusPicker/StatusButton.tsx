@@ -4,13 +4,14 @@ import { useCallback } from 'preact/hooks';
 import type { Status } from 'database';
 
 import {
-	ButtonVariant,
+	type ButtonVariant,
 	IconButton,
 } from 'components/shared';
 
 interface StatusButtonProps {
 	status: Status;
 	onStatusSelect: (status: number) => void;
+	variant: ButtonVariant;
 	title?: string;
 }
 
@@ -22,6 +23,7 @@ export function StatusButton(props: StatusButtonProps): JSX.Element {
 	const {
 		status,
 		onStatusSelect,
+		variant,
 		title,
 	} = props;
 
@@ -29,7 +31,7 @@ export function StatusButton(props: StatusButtonProps): JSX.Element {
 	const statusIconName = status.icon;
 
 	return <IconButton
-		variant={ButtonVariant.SECONDARY}
+		variant={variant}
 		title={title || statusName}
 		icon={statusIconName}
 		onClick={useCallback(() => {

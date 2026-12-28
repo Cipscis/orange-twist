@@ -13,6 +13,8 @@ import userEvent from '@testing-library/user-event';
 
 import { createTestData } from 'database';
 
+import { ButtonVariant } from '../types';
+
 import { StatusButton } from './StatusButton';
 
 const testData = createTestData();
@@ -22,6 +24,7 @@ describe('StatusButton', () => {
 		const { getByTitle } = render(<StatusButton
 			status={testData.status[1]}
 			onStatusSelect={() => {}}
+			variant={ButtonVariant.PRIMARY}
 		/>);
 
 		expect(getByTitle('Todo')).toBeInTheDocument();
@@ -34,6 +37,7 @@ describe('StatusButton', () => {
 		const { getByRole } = render(<StatusButton
 			status={testData.status[3]}
 			onStatusSelect={spy}
+			variant={ButtonVariant.PRIMARY}
 		/>);
 
 		expect(spy).not.toHaveBeenCalled();
