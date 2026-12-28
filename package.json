@@ -13,6 +13,7 @@
 
 		"test:unit": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --config=./test/jest.config.ts",
 		"test:unit:coverage": "npm run test:unit -- --collectCoverage",
+		"test:scripts": "node --test \"scripts/**/*.test.ts\"",
 		"test:types": "tsc",
 		"test": "concurrently --group \"npm:test:*(!unit:coverage)\"",
 
