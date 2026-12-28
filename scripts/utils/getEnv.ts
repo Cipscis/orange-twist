@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
 	existsSync,
 	linkSync,
@@ -14,48 +15,62 @@ PORT = "8080"
 NEXT = false
 SHOW_FPS = false`;
 
-function createDefaultEnvFile(envPath: string): void {
-	const tempPath = `${envPath}.${pid}.${Math.random().toString(36).slice(2)}.tmp`;
+export interface GetEnvFsOps {
+	existsSync: typeof existsSync;
+	writeFileSync: typeof writeFileSync;
+	linkSync: typeof linkSync;
+	unlinkSync: typeof unlinkSync;
+	randomUUID: typeof randomUUID;
+}
+
+const defaultFsOps: GetEnvFsOps = {
+	existsSync,
+	writeFileSync,
+	linkSync,
+	unlinkSync,
+	randomUUID,
+};
+
+function createDefaultEnvFile(envPath: string, fsOps: GetEnvFsOps): void {
+	const tempPath = `${envPath}.${pid}.${fsOps.randomUUID()}.tmp`;
+	let tempCreated = false;
 
 	try {
-		writeFileSync(tempPath, defaultEnv, { flag: 'wx' });
-		linkSync(tempPath, envPath);
-		console.log('Creating default .env file');
-	} catch (e) {
-		const error = e as NodeJS.ErrnoException;
-		if (error.code === 'EEXIST') {
-			// Another process created the .env file first
-			return;
-		}
+		fsOps.writeFileSync(tempPath, defaultEnv, { flag: 'wx' });
+		tempCreated = true;
 
-		// Fall back if hard links are unsupported on the current filesystem
 		try {
-			writeFileSync(envPath, defaultEnv, { flag: 'wx' });
+			fsOps.linkSync(tempPath, envPath);
 			console.log('Creating default .env file');
-		} catch (fallbackError) {
-			if ((fallbackError as NodeJS.ErrnoException).code !== 'EEXIST') {
-				throw fallbackError;
+		} catch (e) {
+			if ((e as NodeJS.ErrnoException).code !== 'EEXIST') {
+				throw e;
 			}
 		}
 	} finally {
-		try {
-			unlinkSync(tempPath);
-		} catch {
-			// Ignore if temp file was never created or already removed
+		if (tempCreated) {
+			try {
+				fsOps.unlinkSync(tempPath);
+			} catch {
+				// Ignore cleanup errors if the temp file was already removed
+			}
 		}
 	}
 }
 
-function init(envPath: string): void {
-	if (!existsSync(envPath)) {
-		createDefaultEnvFile(envPath);
+function init(envPath: string, fsOps: GetEnvFsOps): void {
+	if (!fsOps.existsSync(envPath)) {
+		createDefaultEnvFile(envPath, fsOps);
 	}
 
 	loadEnvFile(envPath);
 }
 
-export function getEnv(envPath: string = '.env'): Partial<Record<string, string>> {
-	init(envPath);
+export function getEnv(
+	envPath: string = '.env',
+	fsOps: GetEnvFsOps = defaultFsOps
+): Partial<Record<string, string>> {
+	init(envPath, fsOps);
 
 	return process.env;
 }

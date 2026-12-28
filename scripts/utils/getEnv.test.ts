@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import {
+	existsSync,
+	linkSync,
 	mkdtempSync,
 	readdirSync,
 	readFileSync,
 	rmSync,
+	unlinkSync,
 	writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pid } from 'node:process';
 import {
 	afterEach,
 	beforeEach,
@@ -124,5 +128,62 @@ describe('getEnv', () => {
 
 		const files = readdirSync(tempDir);
 		assert.deepEqual(files, ['.env']);
+	});
+
+	it('does not mask temp-file EEXIST or delete a colliding temp file', () => {
+		const envPath = join(tempDir, '.env');
+		const fixedUuid = '00000000-0000-0000-0000-000000000001' as const;
+		const collidingTempPath = `${envPath}.${pid}.${fixedUuid}.tmp`;
+		writeFileSync(collidingTempPath, 'pre-existing-content');
+
+		let unlinkCalled = false;
+
+		assert.throws(
+			() => getEnv(envPath, {
+				existsSync,
+				writeFileSync,
+				linkSync,
+				unlinkSync: (path) => {
+					unlinkCalled = true;
+					unlinkSync(path);
+				},
+				randomUUID: () => fixedUuid,
+			}),
+			(error: unknown) => (error as NodeJS.ErrnoException).code === 'EEXIST'
+		);
+
+		assert.equal(unlinkCalled, false);
+		assert.equal(existsSync(envPath), false);
+		assert.equal(existsSync(collidingTempPath), true);
+		assert.equal(readFileSync(collidingTempPath, 'utf8'), 'pre-existing-content');
+	});
+
+	it('propagates non-EEXIST linkSync errors without direct-writing .env and cleans up temp file', () => {
+		const envPath = join(tempDir, '.env');
+		const fixedUuid = '00000000-0000-0000-0000-000000000002' as const;
+		const expectedTempPath = `${envPath}.${pid}.${fixedUuid}.tmp`;
+		const writeTargets: string[] = [];
+
+		assert.throws(
+			() => getEnv(envPath, {
+				existsSync,
+				writeFileSync: ((path, data, options) => {
+					writeTargets.push(String(path));
+					return writeFileSync(path, data, options);
+				}) as typeof writeFileSync,
+				linkSync: () => {
+					const err = new Error('Hard links not supported') as NodeJS.ErrnoException;
+					err.code = 'ENOTSUP';
+					throw err;
+				},
+				unlinkSync,
+				randomUUID: () => fixedUuid,
+			}),
+			(error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOTSUP'
+		);
+
+		assert.deepEqual(writeTargets, [expectedTempPath]);
+		assert.equal(existsSync(envPath), false);
+		assert.deepEqual(readdirSync(tempDir), []);
 	});
 });
