@@ -1,6 +1,6 @@
 import * as z from 'zod/mini';
 
-import type { EnumTypeOf } from 'utils/EnumTypeOf';
+import type { EnumTypeOf } from 'twirly-types';
 
 export const LegacyStatusName = {
 	TODO: 'todo',

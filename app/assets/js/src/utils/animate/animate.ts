@@ -1,4 +1,4 @@
-import type { StringWithAutocomplete } from 'utils';
+import type { StringWithAutocomplete } from 'twirly-types';
 
 import type { CSSKeyframes } from '../CSSKeyframes';
 import { getAllKeyframesRules } from './getAllKeyframesRules';

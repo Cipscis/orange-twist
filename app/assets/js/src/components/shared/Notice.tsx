@@ -1,9 +1,12 @@
 import { h, type JSX } from 'preact';
+import type {
+	DefaultsFor,
+	EnumTypeOf,
+} from 'twirly-types';
+
 import {
 	assertAllUnionMembersHandled,
 	classNames,
-	type DefaultsFor,
-	type EnumTypeOf,
 } from 'utils';
 
 export const NoticeVariant = {

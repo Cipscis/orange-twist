@@ -14,10 +14,11 @@ import {
 	useState,
 } from 'preact/hooks';
 
+import type { EnumTypeOf } from 'twirly-types';
+
 import {
 	classNames,
 	useCloseWatcher,
-	type EnumTypeOf,
 	nodeHasAncestor,
 } from 'utils';
 import { IconButton } from './shared';

@@ -2,7 +2,7 @@ import { marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js/lib/common';
 
-import type { DefaultsFor } from 'utils/DefaultsFor';
+import type { DefaultsFor } from 'twirly-types';
 
 import { renderer } from './renderer';
 import { taskLink, template } from './extensions';

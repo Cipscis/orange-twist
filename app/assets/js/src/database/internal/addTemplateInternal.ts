@@ -1,7 +1,8 @@
+import type { WithOptional } from 'twirly-types';
+
 import {
 	getIdbRequestPromise,
 	getTemplateAlias,
-	type WithOptional,
 } from 'utils';
 
 import { ObjectStoreName } from '../metadata';

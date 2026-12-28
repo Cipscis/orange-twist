@@ -1,4 +1,4 @@
-import type { EnumTypeOf } from 'utils';
+import type { EnumTypeOf } from 'twirly-types';
 
 /**
  * **Important:** Status icons reflect values in the database, so should not be changed or removed without a corresponding database migration.

@@ -1,4 +1,5 @@
-import type { ExpandType } from '../ExpandType';
+import type { ExpandType } from 'twirly-types';
+
 import type { AsyncActionStateType } from './AsyncActionStateType';
 
 type AsyncActionStateMap<T> = {

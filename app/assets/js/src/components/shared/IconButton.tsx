@@ -2,10 +2,11 @@ import type Preact from 'preact';
 import { h, type JSX } from 'preact';
 import { useMemo } from 'preact/hooks';
 
+import type { StringWithAutocomplete } from 'twirly-types';
+
 import {
 	assertAllUnionMembersHandled,
 	classNames,
-	type StringWithAutocomplete,
 } from 'utils';
 
 import { ButtonVariant } from './types';

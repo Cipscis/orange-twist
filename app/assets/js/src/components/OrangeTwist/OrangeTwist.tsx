@@ -12,6 +12,8 @@ import {
 	useState,
 } from 'preact/hooks';
 
+import type { DefaultsFor } from 'twirly-types';
+
 import { useCommandDataSave } from './useCommandDataSave';
 import { useCommandDataExport } from './useCommandDataExport';
 import { useCommandDataImport } from './useCommandDataImport';
@@ -29,7 +31,6 @@ import {
 } from 'registers/keyboard-shortcuts';
 import { requestDBIdleCallback } from 'database';
 
-import type { DefaultsFor } from 'utils/DefaultsFor';
 import { useDevEnhancements } from './useDevEnhancements';
 
 import {

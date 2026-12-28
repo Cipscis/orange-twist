@@ -1,4 +1,4 @@
-import type { ExpandType } from 'utils/ExpandType';
+import type { ExpandType } from 'twirly-types';
 
 import type { ObjectStoreName } from '../metadata';
 

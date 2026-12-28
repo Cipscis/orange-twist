@@ -1,5 +1,6 @@
+import type { ImmutableKeys } from 'twirly-types';
+
 import { getIdbRequestPromise } from 'utils/indexedDB';
-import type { ImmutableKeys } from 'utils/ImmutableKeys';
 
 import type { DatabaseData } from '../../types';
 

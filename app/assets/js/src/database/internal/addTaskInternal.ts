@@ -1,9 +1,10 @@
-import {
-	getIdbRequestPromise,
-	type DefaultsFor,
-	type ExpandType,
-	type OptionalExcept,
-} from 'utils';
+import type {
+	DefaultsFor,
+	ExpandType,
+	OptionalExcept,
+} from 'twirly-types';
+
+import { getIdbRequestPromise } from 'utils';
 
 import { ObjectStoreName } from '../metadata';
 import type { Task } from '../types';

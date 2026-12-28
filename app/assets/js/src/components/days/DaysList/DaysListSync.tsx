@@ -5,7 +5,7 @@ import {
 } from 'preact';
 import { useCallback, useState } from 'preact/hooks';
 
-import type { DefaultsFor } from 'utils';
+import type { DefaultsFor } from 'twirly-types';
 
 import { Accordion, AccordionScrollBehaviour } from 'components/shared';
 import { Day } from '../Day';
